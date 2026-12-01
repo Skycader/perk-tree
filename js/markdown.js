@@ -179,6 +179,26 @@ export function processWikiLinkTags(text) {
   );
 }
 
+// Replace <quote title="...">content</quote> with a highlighted title and
+// blockquote lines. Runs BEFORE marked.parse so the generated markdown is
+// rendered normally (==title== becomes <mark> via processHighlightTags,
+// > lines become a blockquote via marked).
+export function processQuoteTags(text) {
+  return text.replace(
+    /<quote\s+([^>]*)>([\s\S]*?)<\/quote>/gi,
+    (full, attrs, inner) => {
+      const title = attrs.match(/\btitle="([^"]*)"/)?.[1];
+      if (title == null) return full;
+      const content = inner.replace(/\r\n/g, '\n').replace(/^\n+|\n+$/g, '');
+      const quoteLines = content
+        .split('\n')
+        .map((line) => `> ${line}`)
+        .join('\n');
+      return `== ${title} ==\n${quoteLines}`;
+    },
+  );
+}
+
 // Replace <square color="#hex"></square> with an inline colored square —
 // same visual convention as the perk-header/chain-dep squares used
 // throughout the app (10x10, 1px radius, vertically centered with text),
@@ -249,13 +269,15 @@ function dedent(text) {
 // Uses parseInline for simple text, full parse only when block MD detected.
 export function renderLevelMD(text) {
   if (!text) return '';
-  const preprocessed = processWikiLinkTags(
-    dedent(text)
-      .replace(/<line-break\s*\/?>(<\/line-break>)?/gi, '<br>')
-      .replace(
-        /<empty-line\s*\/?>(<\/empty-line>)?/gi,
-        '<span class="md-blank-line"></span>',
-      ),
+  const preprocessed = processQuoteTags(
+    processWikiLinkTags(
+      dedent(text)
+        .replace(/<line-break\s*\/?>(<\/line-break>)?/gi, '<br>')
+        .replace(
+          /<empty-line\s*\/?>(<\/empty-line>)?/gi,
+          '<span class="md-blank-line"></span>',
+        ),
+    ),
   );
   const hasBlock = /^\s*(#{1,6} |[*\-+] |\d+\. |>|\|.*\|)/m.test(
     preprocessed,
@@ -280,14 +302,16 @@ export function renderLevelMD(text) {
 export function renderMD(text) {
   if (!text) return '';
   // normalise explicit line-break tags and \n before markdown parsing
-  let preprocessed = processWikiLinkTags(
-    dedent(text)
-      .replace(/<line-break\s*\/?>(<\/line-break>)?/gi, '  \n') // → MD hard break
-      .replace(
-        /<empty-line\s*\/?>(<\/empty-line>)?/gi,
-        '<span class="md-blank-line"></span>',
-      )
-      .replace(/\\n/g, '  \n'), // literal \n in config strings → MD hard break
+  let preprocessed = processQuoteTags(
+    processWikiLinkTags(
+      dedent(text)
+        .replace(/<line-break\s*\/?>(<\/line-break>)?/gi, '  \n') // → MD hard break
+        .replace(
+          /<empty-line\s*\/?>(<\/empty-line>)?/gi,
+          '<span class="md-blank-line"></span>',
+        )
+        .replace(/\\n/g, '  \n'), // literal \n in config strings → MD hard break
+    ),
   );
   let html;
   if (typeof marked !== 'undefined') {
