@@ -79,7 +79,14 @@ export const IPR_GLOW_BLUR = 4; // px — glow blur on <perk> square hover
 export const IPR_GLOW_SPREAD = 2; // px — glow spread
 export const debugLines = false; // set true to show red connector anchors
 
-export const WINDOW_PRIORITY = ['IMG', 'SNIPPET', 'AUDIO', 'EXTRA', 'TIP', 'COMBO'];
+export const WINDOW_PRIORITY = [
+  'IMG',
+  'SNIPPET',
+  'AUDIO',
+  'EXTRA',
+  'TIP',
+  'COMBO',
+];
 
 // ── TOOLTIP HEIGHT LIMITS ──
 // maxH = min(vh * PERCENT, PX_CAP) so the tooltip never exceeds either bound.
@@ -178,6 +185,14 @@ export const SVG_ICONS = {
       font-family="JetBrains Mono,monospace" font-size="9"
       font-weight="700" fill="#cc4038">!</text>
   </svg>`,
+  'know-how': `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 14 14" style="display:inline-block;vertical-align:middle;flex-shrink:0">
+  <rect x="1" y="1" width="12" height="12" rx="3" ry="3" fill="rgba(190,145,40,0.14)" stroke="#a88a40" stroke-width="1.2"></rect>
+  <text x="7" y="10" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9" font-weight="700" fill="#c6a34d">?</text>
+</svg>`,
+  success: `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 14 14" style="display:inline-block;vertical-align:middle;flex-shrink:0">
+  <rect x="1" y="1" width="12" height="12" rx="3" ry="3" fill="rgba(50,150,100,0.12)" stroke="#408c68" stroke-width="1.2"></rect>
+  <text x="7" y="10" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9" font-weight="700" fill="#50a77b">✓</text>
+</svg>`,
 };
 
 export const LEVEL_COLOURS = [

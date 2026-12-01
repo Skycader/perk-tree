@@ -61,7 +61,7 @@ JetBrains Mono).
   → processTipTags        <tip id>
   → processPerkTags       <perk>
   → processSquareTags     <square color>
-  → processSvgTags        <svg name="tip|warning">
+  → processSvgTags        <svg name="tip|warning|know-how|success">
 ```
 
 `renderMD` — полный Markdown (абзацы); `renderLevelMD` — лёгкий вариант для
