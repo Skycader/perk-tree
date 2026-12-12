@@ -1532,7 +1532,16 @@ export function showTooltip(name, lvlDesc, iconEl) {
         return `<div class="combo-item">${rowsHtml}<div class="combo-item-desc">${desc}</div></div>`;
       }
 
-      comboLvls.innerHTML = Object.entries(combo)
+      // A partner id maps either to one combo object or to an array of them
+      // (several combos sharing the same partner). Flatten both shapes into
+      // one { partnerId, info } list so each combo renders as its own row.
+      const comboEntries = Object.entries(combo).flatMap(
+        ([partnerId, value]) =>
+          Array.isArray(value)
+            ? value.filter(Boolean).map((info) => [partnerId, info])
+            : [[partnerId, value]],
+      );
+      comboLvls.innerHTML = comboEntries
         .map(([partnerId, info]) => {
           // info.perks (optional): [{ lvl, perk }, ...] — additional co-dependent perks,
           // each with its OWN required level. The combo key itself uses info.reqLvl.

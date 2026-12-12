@@ -37,25 +37,29 @@ function buildComboEntries() {
   Object.entries(lvlDescs).forEach(([hostId, lvlData]) => {
     const combo = lvlData?.combo;
     if (!combo) return;
-    Object.entries(combo).forEach(([partnerId, info]) => {
-      const desc = info?.desc || '';
-      // leading ==Name== marker gives an explicit combo title (the same
-      // ==text== convention markdown.js turns into <mark> elsewhere in the
-      // app, but only a LEADING match counts as a title here — it also
-      // appears mid-sentence for unrelated emphasis, see design.md).
-      const m = /^==([^=\n]+)==\s*/.exec(desc);
-      const title = m
-        ? m[1].trim()
-        : `Комбо: ${resolvePerkInline(partnerId).name}`;
-      const text = m ? desc.slice(m[0].length) : desc;
-      entries.push({
-        // click target is the HOST perk — the only place this combo
-        // actually renders in the tree (see design.md)
-        type: 'combo',
-        id: hostId,
-        title,
-        text,
-        hex: resolvePerkInline(hostId).hex,
+    Object.entries(combo).forEach(([partnerId, value]) => {
+      // a partner may map to one combo object or an array of combos
+      const list = Array.isArray(value) ? value.filter(Boolean) : [value];
+      list.forEach((info) => {
+        const desc = info?.desc || '';
+        // leading ==Name== marker gives an explicit combo title (the same
+        // ==text== convention markdown.js turns into <mark> elsewhere in the
+        // app, but only a LEADING match counts as a title here — it also
+        // appears mid-sentence for unrelated emphasis, see design.md).
+        const m = /^==([^=\n]+)==\s*/.exec(desc);
+        const title = m
+          ? m[1].trim()
+          : `Комбо: ${resolvePerkInline(partnerId).name}`;
+        const text = m ? desc.slice(m[0].length) : desc;
+        entries.push({
+          // click target is the HOST perk — the only place this combo
+          // actually renders in the tree (see design.md)
+          type: 'combo',
+          id: hostId,
+          title,
+          text,
+          hex: resolvePerkInline(hostId).hex,
+        });
       });
     });
   });
