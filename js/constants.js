@@ -185,6 +185,11 @@ export const SVG_ICONS = {
       font-family="JetBrains Mono,monospace" font-size="9"
       font-weight="700" fill="#cc4038">!</text>
   </svg>`,
+  laser: `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 14 14" style="display:inline-block;vertical-align:middle;flex-shrink:0">
+  <rect x="1" y="1" width="12" height="12" rx="3" ry="3" fill="rgba(160,40,40,0.18)" stroke="#a03028" stroke-width="1.2"></rect>
+  <path d="M7 2.8v2.1M7 9.1v2.1M2.8 7h2.1M9.1 7h2.1M4.1 4.1l1.5 1.5M8.4 8.4l1.5 1.5M9.9 4.1L8.4 5.6M5.6 8.4l-1.5 1.5" stroke="#cc4038" stroke-width="1" stroke-linecap="round"/>
+  <circle cx="7" cy="7" r="1.3" fill="#cc4038"/>
+</svg>`,
   'know-how': `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 14 14" style="display:inline-block;vertical-align:middle;flex-shrink:0">
   <rect x="1" y="1" width="12" height="12" rx="3" ry="3" fill="rgba(190,145,40,0.14)" stroke="#a88a40" stroke-width="1.2"></rect>
   <text x="7" y="10" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9" font-weight="700" fill="#c6a34d">?</text>

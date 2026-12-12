@@ -39,11 +39,26 @@ const _svgCache = {};
 // Process <svg>path</svg> and <svg name="id"></svg> in already-rendered HTML.
 // External SVGs are fetched async and replaced in the DOM after insert.
 export function processSvgTags(html) {
-  // named icons: <svg name="tip"></svg>
-  html = html.replace(/<svg\s+name="([^"]+)"\s*><\/svg>/gi, (_, name) => {
-    const icon = SVG_ICONS[name.trim()];
-    return icon || '';
-  });
+  // named icons: <svg name="tip"></svg>, optional scale="2" multiplier
+  html = html.replace(
+    /<svg\s+([^>]*?)\s*><\/svg>/gi,
+    (match, attrs) => {
+      const nameMatch = /name="([^"]+)"/i.exec(attrs);
+      if (!nameMatch) return match;
+      const icon = SVG_ICONS[nameMatch[1].trim()];
+      if (!icon) return '';
+      const scaleMatch = /scale="([^"]+)"/i.exec(attrs);
+      const mult = scaleMatch ? parseFloat(scaleMatch[1]) : 1;
+      if (!isFinite(mult) || mult <= 0 || mult === 1) return icon;
+      const size = +(14 * mult).toFixed(2);
+      // only the outer <svg> tag's 14px width/height, not inner shapes
+      return icon.replace(/<svg\b[^>]*>/, (tag) =>
+        tag
+          .replace(/\bwidth="14"/, `width="${size}"`)
+          .replace(/\bheight="14"/, `height="${size}"`),
+      );
+    },
+  );
   // external: <svg>assets/icon.svg</svg> — replaced with placeholder, fetched async
   html = html.replace(/<svg>([^<]+\.svg)<\/svg>/gi, (_, src) => {
     const id = 'svg-placeholder-' + Math.random().toString(36).slice(2);

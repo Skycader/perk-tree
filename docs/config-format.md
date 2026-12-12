@@ -126,8 +126,12 @@ combo: {
 | `<note id="x">метка</note>`, `[[#Заголовок\|метка]]`, `[[id:x\|метка]]` | Ссылка на лорную заметку (каскад-попап) |
 | `<tip id="x">метка</tip>` | Ссылка на вики-подсказку |
 | `<square color="#hex">` | Инлайн-цветной квадрат |
-| `<svg name="tip">`, `<svg name="warning">`, `<svg name="know-how">`, `<svg name="success">` | Встроенные иконки |
+| `<svg name="tip">`, `<svg name="warning">`, `<svg name="laser">`, `<svg name="know-how">`, `<svg name="success">` | Встроенные иконки |
 | `<line-break>`, `<empty-line>` | Ручной контроль переносов |
 | `<file src="путь.md"></file>` | Подставляет содержимое внешнего файла |
+
+`<svg name="...">` принимает необязательный `scale` — множитель размера
+иконки (`14px × scale`, по умолчанию `1`), например
+`<svg name="laser" scale="2"></svg>`.
 
 Полное описание и причины порядка обработки — [../dev-wiki/NOTES_SYSTEM.md](../dev-wiki/NOTES_SYSTEM.md).
