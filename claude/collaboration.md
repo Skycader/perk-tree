@@ -38,6 +38,17 @@ as final direction, not a soft preference to weigh against other concerns.
 Expect the next iteration to actually resolve the issue, not another round
 of the same reasoning restated.
 
+## No colons in descriptions
+
+The author dislikes `:` in descriptive text — perks, combos, notes, tips,
+table cells, any prose. Use a period, comma, or em dash (`—`) instead.
+
+- Bad: `Инерциальная навигация: Тень запоминает...`
+- Good: `Инерциальная навигация — Тень запоминает...`
+
+Apply this to every new description; don't retroactively rewrite old text
+unless asked.
+
 ## Memory lives in the repo now, not just locally
 
 Claude's local per-machine memory (`~/.claude/projects/.../memory/`)

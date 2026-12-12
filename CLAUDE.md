@@ -14,6 +14,9 @@ documentation.
   server exists because stock `http.server`'s 1s `Last-Modified` granularity
   serves stale 304s during fast edits.
 - No build step, vanilla JS/CSS, ES modules.
+- **No colons in descriptions.** Perk/combo/note/tip descriptions (including
+  table cells) must not use `:`. Use `.`, `,` or `—` instead. See
+  `claude/collaboration.md`.
 - `MOBILE_ADAPT` (mobile tab layout toggle) exists in **two** places that
   must be changed together by hand: `js/constants.js`'s `export const
   MOBILE_ADAPT` and a duplicate plain `var` in `index.html`'s early inline
