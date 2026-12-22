@@ -7,6 +7,7 @@ import { licenseToolbar, licenseOverlay, showLicense, hideLicense } from './lice
 import { searchToolbar, searchOverlay, showSearchModal, hideSearchModal } from './search-modal.js';
 import { hideTooltip, OPEN_TOOLTIP_PARAM } from './tooltip.js';
 import './tier-tip.js';
+import { hideDependencyGraph } from './dependency-graph.js';
 import { getParam } from './url-state.js';
 import { focusPerkById } from './perk-focus.js';
 import { IPR_GLOW_BLUR, IPR_GLOW_SPREAD, MIN_LOADER_MS } from './constants.js';
@@ -22,6 +23,7 @@ import {
 
 window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
+    hideDependencyGraph();
     hideTooltip();
     hideSpectre();
     hideNotesPopup();

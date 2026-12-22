@@ -3,6 +3,7 @@ import { ttArrowSvg } from './dom-refs.js';
 import { renderLevelMD, renderMD } from './markdown.js';
 import { showTooltip, isCurrentBtn } from './tooltip.js';
 import { showSpectre, isSpectreOpen } from './spectre.js';
+import { openDependencyGraph } from './dependency-graph.js';
 import {
   COLOURS,
   FOCUS_DIM,
@@ -442,7 +443,12 @@ columns.forEach((chapters, colPos) => {
         sqRow.addEventListener('mouseleave', hideTipDelayed);
         sqRow.addEventListener('click', (e) => {
           const sq = e.target.closest('.chain-sq');
-          if (sq) focusPerk(sq.dataset.rid);
+          if (!sq) return;
+          clearTimeout(_chainHide);
+          tip.style.display = 'none';
+          ttArrowSvg.style.display = 'none';
+          ttArrowSvg.innerHTML = '';
+          openDependencyGraph(sq.dataset.rid);
         });
         nameRow.appendChild(sqRow);
         document.body.appendChild(tip); // attach to body so hover works
