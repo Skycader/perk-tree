@@ -1,6 +1,8 @@
 import { notes } from './load-notes.js';
 import { tips } from '../configs/default/default.tips.js';
-import { renderMD, renderLevelMD } from './markdown.js';
+import { CONFIG } from './load-config.js';
+import { TIER_ICONS } from './constants.js';
+import { renderMD, renderLevelMD, resolvePerkInline } from './markdown.js';
 
 // kind → data source, matches processNoteTags/processTipTags in markdown.js
 const SOURCES = { note: notes, tip: tips };
@@ -103,7 +105,7 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 const arrowSvg = document.createElementNS(SVG_NS, 'svg');
 arrowSvg.id = 'note-link-arrow-svg';
 arrowSvg.style.cssText =
-  'display:none;position:fixed;left:0;top:0;pointer-events:none;z-index:10002;overflow:visible;';
+  'display:none;position:fixed;left:0;top:0;pointer-events:none;z-index:10061;overflow:visible;';
 document.body.appendChild(arrowSvg);
 
 // ordered root→leaf: chain[0] was opened from outside every popup (tree/
@@ -138,6 +140,13 @@ function syncArrowSvgSize() {
   arrowSvg.style.height = vh + 'px';
 }
 
+function notifyChainChange() {
+  const triggerEl = chain[0]?.triggerEl || null;
+  document.dispatchEvent(
+    new CustomEvent('note-link-popup-change', { detail: { triggerEl } }),
+  );
+}
+
 // removes chain[index..end] — used both for closing a popup (which must
 // also take its descendants with it, since their connector lines point at
 // text that's part of the popup being removed) and for clearing out stale
@@ -151,10 +160,27 @@ function closeFrom(index) {
     link.connector.remove();
   });
   if (chain.length === 0) arrowSvg.style.display = 'none';
+  notifyChainChange();
 }
 
-export function hideNoteLinkPopup() {
+export function hideNoteLinkPopup(opts = {}) {
+  if (opts.keepPerkRoot && chain[0]?.kind === 'perk') {
+    closeFrom(1);
+    return;
+  }
   closeFrom(0);
+}
+
+// Restores a compact graph-perk popup that was shifted aside while the full
+// perk tooltip was open (see the header-square click handler below).
+export function restorePerkPopupAfterTooltip() {
+  for (const link of chain) {
+    if (!link._savedPos) continue;
+    link.popup.style.left = link._savedPos.left;
+    link.popup.style.top = link._savedPos.top;
+    link.connector.style.display = link._savedPos.connectorDisplay || '';
+    delete link._savedPos;
+  }
 }
 
 // which open chain link (if any) visually contains el — determines the
@@ -167,7 +193,7 @@ function hostIndexFor(el) {
 // modifier class on the popup itself (.note-link-popup--tip) so a tip's
 // header reads as visually distinct from a note's, same distinction the
 // inline ref span already makes via .inline-tip-ref.
-async function openLinkPopup(triggerEl, kind, refId) {
+async function openLinkPopup(triggerEl, kind, refId, opts = {}) {
   const myGen = ++requestGen;
   const hostIndex = hostIndexFor(triggerEl);
   const childIndex = hostIndex + 1;
@@ -180,7 +206,7 @@ async function openLinkPopup(triggerEl, kind, refId) {
     return;
   }
 
-  const entry = SOURCES[kind].find((n) => n.id === refId);
+  const entry = opts.entry || SOURCES[kind]?.find((n) => n.id === refId);
   if (!entry) {
     // the span still renders as a normal styled/clickable ref (see
     // buildNoteRefSpan in markdown.js) even when its id doesn't resolve —
@@ -220,6 +246,15 @@ async function openLinkPopup(triggerEl, kind, refId) {
   popup.className = forceMain
     ? 'note-link-popup note-link-popup--main'
     : 'note-link-popup';
+  if (kind === 'perk') popup.classList.add('note-link-popup--perk');
+  if (opts.accentHex) {
+    const hex = opts.accentHex;
+    const n = parseInt(hex.slice(1), 16);
+    popup.style.setProperty('--perk-accent-color', hex);
+    popup.style.setProperty('--perk-accent-r', (n >> 16) & 255);
+    popup.style.setProperty('--perk-accent-g', (n >> 8) & 255);
+    popup.style.setProperty('--perk-accent-b', n & 255);
+  }
   popup.innerHTML = `
     <div class="notes-title-box">
       <span class="note-link-title"></span>
@@ -234,6 +269,63 @@ async function openLinkPopup(triggerEl, kind, refId) {
   const closeBtn = popup.querySelector('.notes-close');
 
   titleEl.textContent = entry.title || '';
+  if (kind === 'perk') {
+    const accentHex = opts.accentHex || entry.accentHex || '#888';
+    const sq = document.createElement('span');
+    sq.className = 'note-link-perk-sq';
+    sq.title = 'Открыть полное описание';
+    sq.style.cssText = `width:10px;height:10px;flex-shrink:0;border-radius:1px;cursor:pointer;transition:box-shadow .2s;background:${accentHex}`;
+    sq.dataset.perkId = refId;
+    sq.dataset.accent = accentHex;
+    if (entry.tier) sq.dataset.tier = entry.tier;
+    sq.dataset.fromGraph = '1';
+    sq.addEventListener('mouseenter', () => {
+      sq.style.boxShadow = `0 0 6px 3px ${accentHex}aa,0 0 14px 5px ${accentHex}44`;
+    });
+    sq.addEventListener('mouseleave', () => {
+      sq.style.boxShadow = '';
+    });
+    sq.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      const { showTooltip, refreshTooltipArrow } = await import('./tooltip.js');
+      const lvlDesc = CONFIG.skillLevelDescriptions?.[refId] || {};
+      showTooltip(entry.title, lvlDesc, sq);
+      // Keep the compact popup visible when there is room to the left of
+      // the tooltip: slide it there and hide its graph connector while the
+      // tooltip is open (restored on close). If there's no room, leave it
+      // where it is — only the arrow routing adapts.
+      const link = chain.find((l) => l.popup === popup);
+      const tipEl = document.getElementById('tooltip');
+      if (link && tipEl) {
+        const tr = tipEl.getBoundingClientRect();
+        const pr = popup.getBoundingClientRect();
+        const left = tr.left - pr.width - 12;
+        if (left >= 4) {
+          link._savedPos = {
+            left: popup.style.left,
+            top: popup.style.top,
+            connectorDisplay: link.connector.style.display,
+          };
+          popup.style.left = `${left}px`;
+          popup.style.top = `${Math.max(4, Math.round(tr.top))}px`;
+          link.connector.style.display = 'none';
+          refreshTooltipArrow(sq);
+        }
+      }
+    });
+    const titleBox = popup.querySelector('.notes-title-box');
+    titleBox.insertBefore(sq, titleEl);
+    const tierSrc = TIER_ICONS[entry.tier];
+    if (tierSrc) {
+      const tierImg = document.createElement('img');
+      tierImg.className = 'note-link-perk-tier';
+      tierImg.src = tierSrc;
+      tierImg.alt = '';
+      tierImg.width = 16;
+      tierImg.height = 16;
+      titleBox.insertBefore(tierImg, titleEl);
+    }
+  }
   const authorLine = entry.author
     ? `<div class="note-author-line">${renderLevelMD(entry.author)}</div>`
     : '';
@@ -391,6 +483,7 @@ async function openLinkPopup(triggerEl, kind, refId) {
   });
 
   chain.push({ popup, connector, triggerEl, kind, refId });
+  notifyChainChange();
 }
 
 export function showNoteLinkPopup(triggerEl, noteId) {
@@ -399,6 +492,42 @@ export function showNoteLinkPopup(triggerEl, noteId) {
 
 export function showTipPopup(triggerEl, tipId) {
   openLinkPopup(triggerEl, 'tip', tipId);
+}
+
+function buildPerkEntry(perkId) {
+  let perk = null;
+  for (const skill of CONFIG.skills || []) {
+    const found = (skill.perks || []).find((p) => p.id === perkId);
+    if (found) {
+      perk = found;
+      break;
+    }
+  }
+  if (!perk) return null;
+  const { name, hex } = resolvePerkInline(perkId);
+  return {
+    title: perk.name || name || perkId,
+    content: perk.description || '',
+    accentHex: hex,
+    tier: perk.tier || '',
+  };
+}
+
+// Graph-node perk square: same popup engine as <note>/<tip> refs, but the
+// body is the perk's own description + level rows, tinted with its chapter
+// colour. Trigger elements must carry `.note-link-trigger` so clicking a
+// different square replaces the popup instead of being treated as an
+// outside click before the async open resumes.
+export function showPerkPopup(triggerEl, perkId, accentHex) {
+  const entry = buildPerkEntry(perkId);
+  if (!entry) {
+    console.warn(`[Древо] перк "${perkId}" не найден для попапа графа`);
+    return;
+  }
+  return openLinkPopup(triggerEl, 'perk', perkId, {
+    entry,
+    accentHex: accentHex || entry.accentHex,
+  });
 }
 
 // click-outside-closes-everything — but not for a click on a <note> ref
@@ -418,7 +547,17 @@ document.addEventListener('click', (e) => {
   if (chain.length === 0) return;
   if (e.target.closest('.inline-note-ref') || e.target.closest('.note-link-trigger'))
     return;
+  if (e.target.closest('#tt-overlay')) return;
   if (chain.some((link) => link.popup.contains(e.target))) return;
+  if (document.body.classList.contains('graph-tooltip-open')) {
+    if (
+      e.target.closest('#tooltip') ||
+      e.target.closest(
+        '.win-img, .win-extra, .win-tip, .win-combo, .win-audio, #sp-tooltip, .note-link-popup',
+      )
+    )
+      return;
+  }
   hideNoteLinkPopup();
 });
 

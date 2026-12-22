@@ -7,7 +7,10 @@ import { resolvePerkInline, renderLevelMD, renderMD } from './markdown.js';
 import { focusPerkById } from './perk-focus.js';
 import { openVideoLightbox } from './video-lightbox.js';
 import { openSnippetLightbox } from './snippet-lightbox.js';
-import { hideNoteLinkPopup } from './note-link-popup.js';
+import {
+  hideNoteLinkPopup,
+  restorePerkPopupAfterTooltip,
+} from './note-link-popup.js';
 import { scale } from './zoom.js';
 import { setParam } from './url-state.js';
 import {
@@ -45,6 +48,56 @@ const ttOverlay = document.getElementById('tt-overlay');
 let _currentBtn = null;
 let _isVisible = false;
 let _comboPerkId = null;
+let _arrowState = null;
+
+export function refreshTooltipArrow(iconEl = _currentBtn) {
+  if (_isVisible && _arrowState && iconEl) renderTooltipArrow(iconEl);
+}
+
+function renderTooltipArrow(iconEl) {
+  const st = _arrowState;
+  if (!st) return;
+  const { goRight, x, y, vw, vh, tw, tooltipH } = st;
+  const ir = iconEl.getBoundingClientRect();
+  const icX = ir.left + ir.width / 2;
+  const icY = ir.top + ir.height / 2;
+  const ttHeaderMidY = y + 18;
+  const toX = goRight ? x : x + tw; // near edge of the tooltip
+  const cornerY = ttHeaderMidY;
+  let points;
+  let total;
+  const anchorPopup = iconEl.closest('.note-link-popup--perk');
+  const pr = anchorPopup?.getBoundingClientRect();
+  // Compact popup shifted left of the tooltip → route the elbow over its
+  // top edge. If there was no room to shift it and it still overlaps the
+  // tooltip, a normal short L-elbow is right (routing around the tooltip
+  // would produce a huge loop down to the bottom of the screen).
+  const overlapsTooltip =
+    pr &&
+    !(
+      pr.right <= x ||
+      pr.left >= x + tw ||
+      pr.bottom <= y ||
+      pr.top >= y + tooltipH
+    );
+  if (pr && !overlapsTooltip) {
+    const topY = Math.max(2, Math.min(pr.top, y) - 8);
+    total =
+      Math.abs(icY - topY) + Math.abs(toX - icX) + Math.abs(cornerY - topY);
+    points = `${icX},${icY} ${icX},${topY} ${toX},${topY} ${toX},${cornerY}`;
+  } else {
+    total = Math.abs(icY - cornerY) + Math.abs(toX - icX);
+    points = `${icX},${icY} ${icX},${cornerY} ${toX},${cornerY}`;
+  }
+  ttArrowSvg.style.cssText = `display:block;position:fixed;left:0;top:0;width:${vw}px;height:${vh}px;pointer-events:none;z-index:499;overflow:visible;`;
+  ttArrowSvg.setAttribute('viewBox', `0 0 ${vw} ${vh}`);
+  ttArrowSvg.innerHTML = `
+    <circle cx="${icX}" cy="${icY}" r="3" fill="#50556a"/>
+    <polyline points="${points}"
+fill="none" stroke="#50556a" stroke-width="1.5"
+stroke-dasharray="${total}" stroke-dashoffset="${total}"
+style="animation:dashIn .3s ease forwards"/>`;
+}
 
 export function isCurrentBtn(icon) {
   return _currentBtn === icon;
@@ -58,9 +111,16 @@ export const OPEN_TOOLTIP_PARAM = 'perk';
 export function showTooltip(name, lvlDesc, iconEl) {
   _currentBtn = iconEl;
   _isVisible = true;
-  _comboPerkId = iconEl.closest('.perk')?.dataset?.perkId || null;
+  const _perkEl2 = _currentBtn?.closest('.perk');
+  _comboPerkId =
+    _perkEl2?.dataset?.perkId || iconEl?.dataset?.perkId || null;
   if (_comboPerkId) setParam(OPEN_TOOLTIP_PARAM, _comboPerkId);
   document.body.style.overflow = 'hidden';
+
+  // When opened from a graph popup header square, lift the tooltip stack
+  // above the dependency-graph modal (see css/graph.css).
+  const _fromGraph = iconEl?.dataset?.fromGraph === '1';
+  document.body.classList.toggle('graph-tooltip-open', _fromGraph);
 
   // keep glow on clicked icon, remove from others
   document.querySelectorAll('.perk-icon.glowing').forEach((el) => {
@@ -70,12 +130,11 @@ export function showTooltip(name, lvlDesc, iconEl) {
   // coloured square in header — same ICON_HEX palette tree.js uses to set
   // --perk-accent-color on each .perk element, so a perk's identity color
   // is identical whether read from the tree or from an open tooltip.
-  const _perkEl2 = _currentBtn?.closest('.perk');
   const _perkIc2 = _perkEl2?.querySelector('.perk-icon');
   const _icLetter2 = Object.keys(ICON_HEX).find((c) =>
     _perkIc2?.classList.contains(`ic-${c}`),
   );
-  const _icHex2 = ICON_HEX[_icLetter2] || '#888';
+  const _icHex2 = iconEl?.dataset?.accent || ICON_HEX[_icLetter2] || '#888';
   // consumed by .inline-note-ref/.inline-tip-ref (base.css) as the default
   // (no color="..." attribute) color for any <note>/<tip> ref rendered
   // anywhere while this perk's tooltip is open — main tooltip, secondary
@@ -168,14 +227,16 @@ export function showTooltip(name, lvlDesc, iconEl) {
     style="animation:dashIn .3s ease forwards"/>`;
     });
   });
-  const _tierIconSrc = TIER_ICONS[_perkEl2?.dataset?.tier];
+  const _tierIconSrc =
+    TIER_ICONS[_perkEl2?.dataset?.tier || iconEl?.dataset?.tier];
   ttHeader.innerHTML = '';
   ttHeader.appendChild(_sqSpan);
   if (_tierIconSrc) {
     const _tierImg = document.createElement('img');
     _tierImg.className = 'perk-tier-icon';
     _tierImg.src = _tierIconSrc;
-    _tierImg.dataset.tier = _perkEl2?.dataset?.tier || '';
+    _tierImg.dataset.tier =
+      _perkEl2?.dataset?.tier || iconEl?.dataset?.tier || '';
     _tierImg.alt = '';
     _tierImg.width = 16;
     _tierImg.height = 16;
@@ -2176,33 +2237,23 @@ export function showTooltip(name, lvlDesc, iconEl) {
   }
 
   // draw L-line — terminates at the NEAR edge of the tooltip, never runs underneath it
-  const ttHeaderMidY = y + 18;
-  const toX = goRight ? x : x + tw; // near edge: left edge if goRight, right edge if not
-  const cornerY = ttHeaderMidY;
-  const vLen = Math.abs(icY - cornerY);
-  const hLen = Math.abs(toX - icX);
-  const total = vLen + hLen;
-
-  ttArrowSvg.style.cssText = `display:block;position:fixed;left:0;top:0;width:${vw}px;height:${vh}px;pointer-events:none;z-index:499;overflow:visible;`;
-  ttArrowSvg.setAttribute('viewBox', `0 0 ${vw} ${vh}`);
-  ttArrowSvg.innerHTML = `
-    <circle cx="${icX}" cy="${icY}" r="3" fill="#50556a"/>
-    <polyline points="${icX},${icY} ${icX},${cornerY} ${toX},${cornerY}"
-fill="none" stroke="#50556a" stroke-width="1.5"
-stroke-dasharray="${total}" stroke-dashoffset="${total}"
-style="animation:dashIn .3s ease forwards"/>`;
+  _arrowState = { goRight, x, y, vw, vh, tw, tooltipH: actualH };
+  renderTooltipArrow(iconEl);
 }
 
 export function hideTooltip() {
   if (!_isVisible) return;
   _isVisible = false;
   setParam(OPEN_TOOLTIP_PARAM, null);
+  const _fromGraph = document.body.classList.contains('graph-tooltip-open');
+  document.body.classList.remove('graph-tooltip-open');
   // see showTooltip()
   document.documentElement.style.removeProperty('--perk-accent-color');
   document.documentElement.style.removeProperty('--perk-accent-r');
   document.documentElement.style.removeProperty('--perk-accent-g');
   document.documentElement.style.removeProperty('--perk-accent-b');
-  hideNoteLinkPopup(); // the trigger word this popup is linked to is about to disappear
+  hideNoteLinkPopup({ keepPerkRoot: _fromGraph }); // keep the compact graph popup alive
+  restorePerkPopupAfterTooltip();
   tooltipEl.style.display = 'none';
   tooltipEl.style.maxHeight = '';
   tooltipEl.style.opacity = '0';
@@ -2210,6 +2261,7 @@ export function hideTooltip() {
   ttOverlay.style.background = 'rgba(0,0,0,0)';
   ttArrowSvg.style.display = 'none';
   ttArrowSvg.innerHTML = '';
+  _arrowState = null;
   // stop audio/video before destroying
   document.querySelectorAll('.win-audio').forEach((ab) => {
     ab._audioRefs?.forEach((a) => {
@@ -2227,7 +2279,10 @@ export function hideTooltip() {
       v.load();
     });
   destroyWins();
-  document.body.style.overflow = '';
+  const graphOpen = document
+    .getElementById('dep-graph-overlay')
+    ?.classList.contains('open');
+  document.body.style.overflow = graphOpen ? 'hidden' : '';
   if (_currentBtn) {
     _currentBtn.classList.remove('glowing');
     _currentBtn = null;

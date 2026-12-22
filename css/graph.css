@@ -201,6 +201,8 @@
   height: 10px;
   flex-shrink: 0;
   border-radius: 1px;
+  cursor: pointer;
+  transition: box-shadow 0.2s;
 }
 .dep-node-tier {
   width: 16px;
@@ -230,6 +232,55 @@
   letter-spacing: 0.02em;
   pointer-events: none;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+/* Full perk tooltip stack opened from a graph popup header square must sit
+   above the graph overlay (10050), while the compact perk popup stays below
+   the tooltip overlay. Note popups opened from inside the tooltip go above
+   the tooltip itself. */
+body.graph-tooltip-open #tt-overlay {
+  z-index: 10070 !important;
+}
+body.graph-tooltip-open #tt-arrow-svg {
+  z-index: 10073 !important;
+}
+body.graph-tooltip-open .note-link-popup--perk {
+  z-index: 10071 !important;
+}
+body.graph-tooltip-open .tooltip {
+  z-index: 10072 !important;
+}
+body.graph-tooltip-open .win-connector-svg {
+  z-index: 10075 !important;
+}
+body.graph-tooltip-open .win-img,
+body.graph-tooltip-open .win-extra,
+body.graph-tooltip-open .win-tip,
+body.graph-tooltip-open .win-combo,
+body.graph-tooltip-open .win-audio {
+  z-index: 10076 !important;
+}
+body.graph-tooltip-open #sp-overlay {
+  z-index: 10077 !important;
+}
+body.graph-tooltip-open #sp-tooltip {
+  z-index: 10078 !important;
+}
+body.graph-tooltip-open #casc-arrow-svg {
+  z-index: 10079 !important;
+}
+body.graph-tooltip-open .note-link-popup:not(.note-link-popup--perk) {
+  z-index: 10080 !important;
+}
+body.graph-tooltip-open #note-link-arrow-svg {
+  z-index: 10081 !important;
+}
+body.graph-tooltip-open #video-lightbox-backdrop,
+body.graph-tooltip-open #snippet-lightbox-backdrop {
+  z-index: 10090 !important;
+}
+body.graph-tooltip-open #audio-vol-popup {
+  z-index: 10095 !important;
 }
 
 @media (max-width: 640px) {

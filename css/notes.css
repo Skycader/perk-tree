@@ -273,10 +273,10 @@
    note-link-popup.js's chain[] array), so any number can coexist; DOM
    append order (each new one appended after the last) is what makes newer/
    deeper popups paint over the ones they cascaded from.
-   z-index ABOVE #notes-popup's 10000 — a <note> ref can live inside the
-   startup notes popup itself, and that popup would otherwise paint over
-   (and hide) both this popup and its connector line wherever they overlap
-   it, since 10000 otherwise beats everything else in this file. */
+   z-index ABOVE #notes-popup's 10000 and the dependency graph overlay's
+   10050 — a <note> ref can live inside the startup notes popup or a graph
+   perk popup can sit above the graph modal; otherwise either one would paint
+   over and hide this popup and its connector line wherever they overlap. */
 .note-link-popup {
   position: fixed;
   width:  26.25rem;
@@ -285,7 +285,7 @@
   background: #0d0e18;
   border: 1px solid #2a3050;
   box-shadow: 0 8px 40px rgba(0, 0, 0, 0.9);
-  z-index: 10001;
+  z-index: 10060;
   display: flex;
   flex-direction: column;
 }
@@ -334,6 +334,21 @@
 }
 .note-link-popup {
   --quote-accent: var(--perk-accent-color, #c8a038);
+}
+.note-link-popup--perk .notes-title-box {
+  justify-content: flex-start;
+}
+.note-link-popup--perk .note-link-title {
+  flex: 1;
+}
+.note-link-popup--perk .notes-content {
+  padding-bottom: 0.625rem;
+}
+.note-link-perk-tier {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  display: block;
 }
 .note-link-popup--main {
   --quote-accent: #9868d8;

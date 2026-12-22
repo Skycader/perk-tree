@@ -1,5 +1,6 @@
 import { CONFIG } from './load-config.js';
 import { COLOURS, ICON_HEX, TIER_ICONS } from './constants.js';
+import { showPerkPopup, hideNoteLinkPopup } from './note-link-popup.js';
 
 // ── DEPENDENCY GRAPH MODAL ──
 // Left-to-right DAG of perk dependencies (requiredPerks):
@@ -69,6 +70,9 @@ for (const ch of CONFIG.skills || []) {
       vy: 0,
       state: 'rest',
       el: null,
+      sqEl: null,
+      sqHover: false,
+      sqActive: false,
     };
     nodes.push(node);
     nodeById.set(node.id, node);
@@ -228,9 +232,30 @@ function build() {
     el.title = `${node.name} · ${node.tier.replace('-tier', '').toUpperCase()}`;
 
     const sq = document.createElement('span');
-    sq.className = 'dep-node-sq';
+    sq.className = 'dep-node-sq note-link-trigger';
     sq.style.background = node.hex;
+    sq.title = 'Информация о перке';
+    node.sqEl = sq;
     el.appendChild(sq);
+
+    sq.addEventListener('pointerenter', () => {
+      node.sqHover = true;
+      updateSquareGlow(node);
+    });
+    sq.addEventListener('pointerleave', () => {
+      node.sqHover = false;
+      updateSquareGlow(node);
+    });
+    sq.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+    });
+    sq.addEventListener('click', (e) => {
+      e.stopPropagation();
+      showPerkPopup(sq, node.id, node.hex);
+    });
+    sq.addEventListener('dblclick', (e) => {
+      e.stopPropagation();
+    });
 
     const tierSrc = TIER_ICONS[node.tier];
     if (tierSrc) {
@@ -279,9 +304,21 @@ function build() {
     fitAll();
   });
 
+  document.addEventListener('note-link-popup-change', (e) => {
+    const triggerEl = e.detail?.triggerEl || null;
+    for (const node of nodes) {
+      const active = !!triggerEl && triggerEl === node.sqEl;
+      if (node.sqActive !== active) {
+        node.sqActive = active;
+        updateSquareGlow(node);
+      }
+    }
+  });
+
   viewport.addEventListener('pointerdown', (e) => {
     if (e.button !== 0 || e.target.closest('.dep-graph-node')) return;
     e.preventDefault();
+    hideNoteLinkPopup();
     interaction = {
       type: 'pan',
       pointerId: e.pointerId,
@@ -299,6 +336,7 @@ function build() {
     (e) => {
       if (!isOpen) return;
       e.preventDefault();
+      hideNoteLinkPopup();
       const rect = viewport.getBoundingClientRect();
       const mx = e.clientX - rect.left;
       const my = e.clientY - rect.top;
@@ -404,11 +442,20 @@ function setNodeHover(node, on) {
   }
 }
 
+function updateSquareGlow(node) {
+  if (!node.sqEl) return;
+  node.sqEl.style.boxShadow =
+    node.sqHover || node.sqActive
+      ? `0 0 6px 3px ${node.hex}aa, 0 0 14px 5px ${node.hex}44`
+      : '';
+}
+
 // ── NODE DRAGGING + SPRING ──
 function startNodeDrag(e, node) {
   if (e.button !== 0) return;
   e.stopPropagation();
   e.preventDefault();
+  hideNoteLinkPopup();
   node.state = 'drag';
   node.vx = 0;
   node.vy = 0;
@@ -541,6 +588,7 @@ function resetNodes() {
 // ── OPEN / CLOSE ──
 export function openDependencyGraph(perkId) {
   build();
+  hideNoteLinkPopup();
   if (!isOpen) {
     prevBodyOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -565,6 +613,7 @@ export function openDependencyGraph(perkId) {
 
 export function hideDependencyGraph() {
   if (!built || !isOpen) return;
+  hideNoteLinkPopup();
   isOpen = false;
   overlay.classList.remove('open');
   if (springRaf) {
