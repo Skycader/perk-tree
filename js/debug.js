@@ -14,13 +14,40 @@ export function dbl(debugDots = false) {
   const tooltip = document.getElementById('tooltip');
   const ttR = tooltip?.getBoundingClientRect();
 
-  // '.win-connector-svg' only covers the dynamic per-secondary-window
-  // connectors (windows.js's createWin). The main icon→tooltip connector
-  // (#tt-arrow-svg, circle+polyline) and the spectre cascade one
-  // (#casc-arrow-svg) are static elements with no such class, so they were
-  // silently skipped — pull them in explicitly.
+  // Pull in every connector SVG, including the note/tip cascade arrow
+  // overlays (note-link-arrow-svg for normal popups, note-link-arrow-back-svg
+  // for the root compact graph-perk popup). Each SVG may hold several <g>
+  // connector groups (cascade chain), so collect them all instead of only
+  // the first line/circle.
   const CONNECTOR_SEL =
-    '.win-connector-svg, #tt-arrow-svg, #casc-arrow-svg';
+    '.win-connector-svg, #tt-arrow-svg, #casc-arrow-svg, #note-link-arrow-svg, #note-link-arrow-back-svg';
+
+  function collectConnectors() {
+    const items = [];
+    document.querySelectorAll(CONNECTOR_SEL).forEach((svg) => {
+      if (
+        svg.style.display === 'none' ||
+        getComputedStyle(svg).display === 'none'
+      ) {
+        return;
+      }
+      const groups = [...svg.querySelectorAll('g')].filter(
+        (g) =>
+          g.querySelector('line,polyline,circle') &&
+          getComputedStyle(g).display !== 'none',
+      );
+      const containers = groups.length ? groups : [svg];
+      for (const container of containers) {
+        const line = container.querySelector('line,polyline');
+        const circle = container.querySelector('circle');
+        if (!line && !circle) continue;
+        items.push({ svg, line, circle });
+      }
+    });
+    return items;
+  }
+
+  const connectorItems = collectConnectors();
 
   const winTypes = [
     'win-img',
@@ -45,23 +72,22 @@ export function dbl(debugDots = false) {
       });
     });
 
-  const svgs = [];
-  document.querySelectorAll(CONNECTOR_SEL).forEach((svg) => {
-    if (svg.style.display === 'none') return;
-    const line = svg.querySelector('line,polyline');
-    const circle = svg.querySelector('circle');
-    if (!line && !circle) return;
-    svgs.push({
-      kind: line ? line.tagName : null,
-      points: line
-        ? line.getAttribute('points') ||
-          `${line.getAttribute('x1')},${line.getAttribute('y1')} → ${line.getAttribute('x2')},${line.getAttribute('y2')}`
-        : null,
-      circle: circle
-        ? `${circle.getAttribute('cx')},${circle.getAttribute('cy')} r=${circle.getAttribute('r')}`
-        : null,
-    });
-  });
+  const svgs = connectorItems.map(({ svg, line, circle }) => ({
+    svg:
+      svg.id ||
+      (typeof svg.className === 'string'
+        ? svg.className
+        : svg.className.baseVal) ||
+      null,
+    kind: line ? line.tagName : null,
+    points: line
+      ? line.getAttribute('points') ||
+        `${line.getAttribute('x1')},${line.getAttribute('y1')} → ${line.getAttribute('x2')},${line.getAttribute('y2')}`
+      : null,
+    circle: circle
+      ? `${circle.getAttribute('cx')},${circle.getAttribute('cy')} r=${circle.getAttribute('r')}`
+      : null,
+  }));
 
   const result = {
     row: rowName,
@@ -114,10 +140,7 @@ export function dbl(debugDots = false) {
       '#ff8844',
     ];
 
-    document.querySelectorAll(CONNECTOR_SEL).forEach((svg, idx) => {
-        if (svg.style.display === 'none') return;
-        const el = svg.querySelector('line,polyline');
-        const circleEl = svg.querySelector('circle');
+    connectorItems.forEach(({ line: el, circle: circleEl }, idx) => {
         if (!el && !circleEl) return;
         const color = palette[idx % palette.length];
 

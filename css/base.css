@@ -20,6 +20,26 @@ body {
   color: #c0bdb4;
 }
 
+/* Layering tokens. Windows always sit above their own connector lines; the
+   dependency graph overrides these in css/graph.css when a full perk
+   tooltip is opened from a graph popup. */
+:root {
+  --layer-tooltip-overlay: 490;
+  --layer-line-tooltip: 499;
+  --layer-tooltip: 500;
+  --layer-line-window: 499;
+  --layer-window: 500;
+  --layer-sp-overlay: 515;
+  --layer-line-casc: 519;
+  --layer-sp-tooltip: 520;
+  --layer-lightbox: 900;
+  --layer-audio: 9999;
+  --layer-compact-popup: 10060;
+  --layer-line-compact: 10061;
+  --layer-popup: 10060;
+  --layer-line-popup: 10061;
+}
+
 /* ── MD HIGHLIGHT (==text==) — used across all rendered-MD containers ── */
 mark {
   background: rgba(224, 144, 64, 0.22);

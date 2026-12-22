@@ -3,7 +3,7 @@
   display: none;
   position: fixed;
   inset: 0;
-  z-index: 490;
+  z-index: var(--layer-tooltip-overlay, 490);
   pointer-events: auto;
   cursor: default;
 }
@@ -12,7 +12,7 @@
 .tooltip {
   display: none;
   position: fixed;
-  z-index: 500;
+  z-index: var(--layer-tooltip, 500);
   width:  21.25rem;
   max-height:  80vh; /* overridden by JS via MAX_TOOLTIP_HEIGHT_PERCENT/PX */
   background: #0f1018;
@@ -47,7 +47,7 @@
 #tt-arrow-svg {
   position: fixed;
   pointer-events: none;
-  z-index: 499;
+  z-index: var(--layer-line-tooltip, 499);
 }
 .tt-header {
   padding:  0.5rem 2.25rem 0.5rem 0.75rem;
@@ -67,14 +67,14 @@
   display: none;
   position: fixed;
   inset: 0;
-  z-index: 515;
+  z-index: var(--layer-sp-overlay, 515);
   pointer-events: auto;
   cursor: default;
 }
 #sp-tooltip {
   display: none;
   position: fixed;
-  z-index: 520;
+  z-index: var(--layer-sp-tooltip, 520);
   width:  21.25rem;
   max-height:  80vh; /* overridden by JS via MAX_TOOLTIP_HEIGHT_PERCENT/PX */
   background: #0f1018;

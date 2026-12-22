@@ -13,9 +13,9 @@ import { scale } from './zoom.js';
 // type: 'img'|'extra'|'tip'|'combo'|'extended'|'audio'
 // Returns { box, svg, content } — content is the inner scrollable div.
 export const WIN_SVG_STYLE =
-  'display:none;position:fixed;left:0;top:0;pointer-events:none;z-index:499;overflow:visible;';
+  'display:none;position:fixed;left:0;top:0;pointer-events:none;z-index:var(--layer-line-window, 499);overflow:visible;';
 export const WIN_BOX_STYLE =
-  'display:none;position:fixed;z-index:500;pointer-events:auto;flex-direction:column;overflow:hidden;';
+  'display:none;position:fixed;z-index:var(--layer-window, 500);pointer-events:auto;flex-direction:column;overflow:hidden;';
 
 export function createWin(type, extraClasses = '') {
   const box = document.createElement('div');

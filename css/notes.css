@@ -285,9 +285,12 @@
   background: #0d0e18;
   border: 1px solid #2a3050;
   box-shadow: 0 8px 40px rgba(0, 0, 0, 0.9);
-  z-index: 10060;
+  z-index: var(--layer-popup, 10060);
   display: flex;
   flex-direction: column;
+}
+.note-link-popup--perk {
+  z-index: var(--layer-compact-popup, 10060);
 }
 .note-link-title {
   min-width:  0;

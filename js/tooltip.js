@@ -89,7 +89,7 @@ function renderTooltipArrow(iconEl) {
     total = Math.abs(icY - cornerY) + Math.abs(toX - icX);
     points = `${icX},${icY} ${icX},${cornerY} ${toX},${cornerY}`;
   }
-  ttArrowSvg.style.cssText = `display:block;position:fixed;left:0;top:0;width:${vw}px;height:${vh}px;pointer-events:none;z-index:499;overflow:visible;`;
+  ttArrowSvg.style.cssText = `display:block;position:fixed;left:0;top:0;width:${vw}px;height:${vh}px;pointer-events:none;z-index:var(--layer-line-tooltip, 499);overflow:visible;`;
   ttArrowSvg.setAttribute('viewBox', `0 0 ${vw} ${vh}`);
   ttArrowSvg.innerHTML = `
     <circle cx="${icX}" cy="${icY}" r="3" fill="#50556a"/>
@@ -212,7 +212,7 @@ export function showTooltip(name, lvlDesc, iconEl) {
         );
         cascSvg.id = 'casc-arrow-svg';
         cascSvg.style.cssText =
-          'position:fixed;left:0;top:0;pointer-events:none;z-index:519;overflow:visible;';
+          'position:fixed;left:0;top:0;pointer-events:none;z-index:var(--layer-line-casc, 519);overflow:visible;';
         document.body.appendChild(cascSvg);
       }
       cascSvg.style.width = vwA + 'px';
@@ -626,7 +626,7 @@ export function showTooltip(name, lvlDesc, iconEl) {
     svg.style.left = '0';
     svg.style.top = '0';
     svg.style.pointerEvents = 'none';
-    svg.style.zIndex = '501';
+    svg.style.zIndex = 'var(--layer-line-window, 499)';
     svg.style.overflow = 'visible';
 
     const R = Math.round;
@@ -2137,7 +2137,7 @@ export function showTooltip(name, lvlDesc, iconEl) {
                 svg.style.left = '0';
                 svg.style.top = '0';
                 svg.style.pointerEvents = 'none';
-                svg.style.zIndex = '501';
+                svg.style.zIndex = 'var(--layer-line-window, 499)';
                 svg.style.overflow = 'visible';
                 svg.innerHTML = svgContent;
                 if (debugLines) {
@@ -2197,7 +2197,7 @@ export function showTooltip(name, lvlDesc, iconEl) {
                   svg.style.left = '0';
                   svg.style.top = '0';
                   svg.style.pointerEvents = 'none';
-                  svg.style.zIndex = '501';
+                  svg.style.zIndex = 'var(--layer-line-window, 499)';
                   svg.style.overflow = 'visible';
                   svg.innerHTML = `<line x1="${lx}" y1="${ly1}" x2="${lx}" y2="${ly2}"
                     stroke="#50556a" stroke-width="1.5"

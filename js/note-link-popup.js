@@ -92,21 +92,20 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 // One shared full-viewport overlay for every connector line in the chain —
 // each link gets its own <g> inside it (removed individually when that
 // link, or an ancestor of it, closes).
-// z-index ABOVE .note-link-popup (10001 — see notes.css), not below it. A
-// depth-2+ connector's line necessarily starts inside its own parent popup
-// (that's where the trigger word lives), so if the overlay sat below the
-// popups, each parent would paint over the start of its own child's line —
-// confirmed by pixel-sampling a rendered frame: the line was completely
-// absent exactly where it crossed the parent popup's body. Above every
-// popup, the (thin, pointer-events:none) line simply draws over whatever
-// it crosses, the same way a leader line in a diagram would. Also above
-// #notes-popup's own 10000 — a <note> ref can live inside the startup
-// notes popup itself, whose z-index otherwise beats everything here.
+// z-index comes from the shared layer tokens (css/base.css): normal note/tip
+// connectors sit above note-link popups, while the root compact graph-perk
+// connector uses a separate lower layer so tooltip windows cover it.
 const arrowSvg = document.createElementNS(SVG_NS, 'svg');
 arrowSvg.id = 'note-link-arrow-svg';
 arrowSvg.style.cssText =
-  'display:none;position:fixed;left:0;top:0;pointer-events:none;z-index:10061;overflow:visible;';
+  'display:none;position:fixed;left:0;top:0;pointer-events:none;z-index:var(--layer-line-popup, 10061);overflow:visible;';
 document.body.appendChild(arrowSvg);
+
+const arrowSvgBack = document.createElementNS(SVG_NS, 'svg');
+arrowSvgBack.id = 'note-link-arrow-back-svg';
+arrowSvgBack.style.cssText =
+  'display:none;position:fixed;left:0;top:0;pointer-events:none;z-index:var(--layer-line-compact, 10061);overflow:visible;';
+document.body.appendChild(arrowSvgBack);
 
 // ordered root→leaf: chain[0] was opened from outside every popup (tree/
 // tooltip content), chain[i>0] was opened by clicking a <note> ref inside
@@ -132,12 +131,12 @@ let requestGen = 0;
 let cascadeDirX = 1;
 let cascadeDirY = 1;
 
-function syncArrowSvgSize() {
+function syncArrowSvgSize(svg = arrowSvg) {
   const vw = window.innerWidth,
     vh = window.innerHeight;
-  arrowSvg.setAttribute('viewBox', `0 0 ${vw} ${vh}`);
-  arrowSvg.style.width = vw + 'px';
-  arrowSvg.style.height = vh + 'px';
+  svg.setAttribute('viewBox', `0 0 ${vw} ${vh}`);
+  svg.style.width = vw + 'px';
+  svg.style.height = vh + 'px';
 }
 
 function notifyChainChange() {
@@ -159,7 +158,11 @@ function closeFrom(index) {
     link.popup.remove();
     link.connector.remove();
   });
-  if (chain.length === 0) arrowSvg.style.display = 'none';
+  for (const svg of [arrowSvg, arrowSvgBack]) {
+    if (!chain.some((link) => (link.arrowSvg || arrowSvg) === svg)) {
+      svg.style.display = 'none';
+    }
+  }
   notifyChainChange();
 }
 
@@ -457,8 +460,9 @@ async function openLinkPopup(triggerEl, kind, refId, opts = {}) {
   // so draw only the dot.
   const wordCovered = icX > px && icX < px + pw && icY > py && icY < py + ph;
 
-  syncArrowSvgSize();
-  arrowSvg.style.display = 'block';
+  const lineSvg = kind === 'perk' ? arrowSvgBack : arrowSvg;
+  syncArrowSvgSize(lineSvg);
+  lineSvg.style.display = 'block';
   const connector = document.createElementNS(SVG_NS, 'g');
   connector.innerHTML = `
     <circle cx="${icX}" cy="${icY}" r="3" fill="#50556a"/>
@@ -470,7 +474,7 @@ async function openLinkPopup(triggerEl, kind, refId, opts = {}) {
       stroke-dasharray="${total}" stroke-dashoffset="${total}"
       style="animation:dashIn .3s ease forwards"/>`
     }`;
-  arrowSvg.appendChild(connector);
+  lineSvg.appendChild(connector);
 
   closeBtn.addEventListener('click', (e) => {
     // stopPropagation matters here: this removes `popup` from the DOM, and
@@ -482,7 +486,7 @@ async function openLinkPopup(triggerEl, kind, refId, opts = {}) {
     closeFrom(childIndex);
   });
 
-  chain.push({ popup, connector, triggerEl, kind, refId });
+  chain.push({ popup, connector, triggerEl, kind, refId, arrowSvg: lineSvg });
   notifyChainChange();
 }
 

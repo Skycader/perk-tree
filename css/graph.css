@@ -234,53 +234,24 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
 }
 
-/* Full perk tooltip stack opened from a graph popup header square must sit
-   above the graph overlay (10050), while the compact perk popup stays below
-   the tooltip overlay. Note popups opened from inside the tooltip go above
-   the tooltip itself. */
-body.graph-tooltip-open #tt-overlay {
-  z-index: 10070 !important;
-}
-body.graph-tooltip-open #tt-arrow-svg {
-  z-index: 10073 !important;
-}
-body.graph-tooltip-open .note-link-popup--perk {
-  z-index: 10071 !important;
-}
-body.graph-tooltip-open .tooltip {
-  z-index: 10072 !important;
-}
-body.graph-tooltip-open .win-connector-svg {
-  z-index: 10075 !important;
-}
-body.graph-tooltip-open .win-img,
-body.graph-tooltip-open .win-extra,
-body.graph-tooltip-open .win-tip,
-body.graph-tooltip-open .win-combo,
-body.graph-tooltip-open .win-audio {
-  z-index: 10076 !important;
-}
-body.graph-tooltip-open #sp-overlay {
-  z-index: 10077 !important;
-}
-body.graph-tooltip-open #sp-tooltip {
-  z-index: 10078 !important;
-}
-body.graph-tooltip-open #casc-arrow-svg {
-  z-index: 10079 !important;
-}
-body.graph-tooltip-open .note-link-popup:not(.note-link-popup--perk) {
-  z-index: 10080 !important;
-}
-body.graph-tooltip-open #note-link-arrow-svg {
-  z-index: 10081 !important;
-}
-body.graph-tooltip-open #video-lightbox-backdrop,
-body.graph-tooltip-open #snippet-lightbox-backdrop {
-  z-index: 10090 !important;
-}
-body.graph-tooltip-open #audio-vol-popup {
-  z-index: 10095 !important;
+/* Full perk tooltip stack opened from a graph popup header square: raise the
+   shared layer tokens above the graph overlay (10050). Every line stays
+   BELOW its owning window/tooltip, so windows cover connector lines. */
+body.graph-tooltip-open {
+  --layer-tooltip-overlay: 10070;
+  --layer-compact-popup: 10071;
+  --layer-line-compact: 10072;
+  --layer-line-tooltip: 10073;
+  --layer-tooltip: 10074;
+  --layer-line-window: 10075;
+  --layer-window: 10076;
+  --layer-sp-overlay: 10077;
+  --layer-sp-tooltip: 10078;
+  --layer-line-casc: 10079;
+  --layer-popup: 10080;
+  --layer-line-popup: 10081;
+  --layer-lightbox: 10090;
+  --layer-audio: 10095;
 }
 
 @media (max-width: 640px) {
