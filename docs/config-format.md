@@ -126,11 +126,11 @@ combo: {
 | `<note id="x">метка</note>`, `[[#Заголовок\|метка]]`, `[[id:x\|метка]]` | Ссылка на лорную заметку (каскад-попап) |
 | `<tip id="x">метка</tip>` | Ссылка на вики-подсказку |
 | `<square color="#hex">` | Инлайн-цветной квадрат |
-| `<svg name="tip">`, `<svg name="warning">`, `<svg name="info">`, `<svg name="laser">`, `<svg name="know-how">`, `<svg name="success">` | Встроенные иконки |
+| `<svg name="tip">`, `<svg name="tip-white">`, `<svg name="warning">`, `<svg name="info">`, `<svg name="laser">`, `<svg name="know-how">`, `<svg name="success">` | Встроенные иконки |
 | `<line-break>`, `<empty-line>` | Ручной контроль переносов |
 | `<file src="путь.md"></file>` | Подставляет содержимое внешнего файла |
 | `<info title="...">…</info>`, `<info type="warning" title="...">…</info>` | Info-блок в стиле Obsidian; `type` по умолчанию `note`, поддержаны `note`, `info`, `tip`, `success`, `question`, `warning`, `danger`, `example`, `quote` |
-| `<quote title="...">…</quote>`, `<quote icon="tip" title="...">…</quote>` | Цитата с выделенным заголовком и полосой слева; `icon` берёт имя из `<svg name="...">` (или тип инфо-блока) |
+| `<quote title="...">…</quote>`, `<quote icon="tip" title="...">…</quote>` | Цитата с выделенным заголовком и полосой слева; `icon` берёт имя из `<svg name="...">` (или тип инфо-блока); `long="true"` растягивает заголовок на всю ширину |
 
 `<svg name="...">` принимает необязательный `scale` — множитель размера
 иконки (`14px × scale`, по умолчанию `1`), например

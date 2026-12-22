@@ -306,10 +306,14 @@ function extractQuoteTags(text) {
       const token = `MDQUOTETOKEN${++_mdTagTokenSeq}END`;
       const titleAttr = readAttr(attrs || '', 'title');
       const iconAttr = readAttr(attrs || '', 'icon');
+      const longAttr = readAttr(attrs || '', 'long');
       items.push({
         token,
         title: titleAttr !== null ? titleAttr : '',
         icon: iconAttr !== null ? iconAttr.trim() : '',
+        long:
+          longAttr !== null &&
+          !/^(false|0|no)$/i.test(longAttr.trim()),
         inner,
       });
       return `\n\n${token}\n\n`;
@@ -352,7 +356,8 @@ function renderQuote(q) {
           q.title ? escapeHtmlText(q.title) : ''
         }</div>`
       : '';
-  return `<div class="md-quote">${title}<div class="md-quote-content">${innerHtml}</div></div>`;
+  const cls = q.long ? 'md-quote md-quote--long' : 'md-quote';
+  return `<div class="${cls}">${title}<div class="md-quote-content">${innerHtml}</div></div>`;
 }
 
 function restoreTags(html, items, render) {

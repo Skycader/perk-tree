@@ -2,7 +2,6 @@ import { CONFIG } from './load-config.js';
 import { notes } from './load-notes.js';
 import { tips } from '../configs/default/default.tips.js';
 import { resolvePerkInline, renderMD, renderLevelMD } from './markdown.js';
-import { accentFgForHex } from './constants.js';
 import { focusPerkById } from './perk-focus.js';
 import { hideTooltip } from './tooltip.js';
 import { showNoteLinkPopup, showTipPopup } from './note-link-popup.js';
@@ -256,7 +255,6 @@ function renderCard(entry) {
         : null);
   if (quoteAccent) {
     card.style.setProperty('--quote-accent', quoteAccent);
-    card.style.setProperty('--quote-accent-fg', accentFgForHex(quoteAccent));
   }
   const sqHtml =
     entry.hex != null

@@ -331,13 +331,10 @@
 /* <quote> inside note popups follows the popup's accent color */
 #notes-popup {
   --quote-accent: #c8a038;
-  --quote-accent-fg: #140b05;
 }
 .note-link-popup {
   --quote-accent: var(--perk-accent-color, #c8a038);
-  --quote-accent-fg: var(--perk-accent-fg, #140b05);
 }
 .note-link-popup--main {
   --quote-accent: #9868d8;
-  --quote-accent-fg: #140b05;
 }

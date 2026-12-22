@@ -3,13 +3,7 @@ import { ttArrowSvg } from './dom-refs.js';
 import { renderLevelMD, renderMD } from './markdown.js';
 import { showTooltip, isCurrentBtn } from './tooltip.js';
 import { showSpectre, isSpectreOpen } from './spectre.js';
-import {
-  COLOURS,
-  FOCUS_DIM,
-  ICON_HEX,
-  hexToRgb,
-  accentFgForHex,
-} from './constants.js';
+import { COLOURS, FOCUS_DIM, ICON_HEX, hexToRgb } from './constants.js';
 
 // ── PROCESS CONFIG ──
 const D = CONFIG;
@@ -195,7 +189,6 @@ columns.forEach((chapters, colPos) => {
       pEl.style.setProperty('--perk-accent-r', _rgb.r);
       pEl.style.setProperty('--perk-accent-g', _rgb.g);
       pEl.style.setProperty('--perk-accent-b', _rgb.b);
-      pEl.style.setProperty('--perk-accent-fg', accentFgForHex(_hex));
       pEl.innerHTML = `<div class="perk-icon ic-${c}"></div>
   <div class="perk-body">
     <div class="perk-name-row">

@@ -15,7 +15,6 @@ import {
   COL_HEX,
   ICON_HEX,
   hexToRgb,
-  accentFgForHex,
   FOCUS_DIM,
   WINDOW_PRIORITY,
   MAX_TOOLTIP_HEIGHT_PERCENT,
@@ -91,10 +90,6 @@ export function showTooltip(name, lvlDesc, iconEl) {
   document.documentElement.style.setProperty('--perk-accent-r', _icRgb2.r);
   document.documentElement.style.setProperty('--perk-accent-g', _icRgb2.g);
   document.documentElement.style.setProperty('--perk-accent-b', _icRgb2.b);
-  document.documentElement.style.setProperty(
-    '--perk-accent-fg',
-    accentFgForHex(_icHex2),
-  );
   const _sqSpan = document.createElement('span');
   _sqSpan.style.cssText = `display:inline-block;width:10px;height:10px;background:${_icHex2};border-radius:1px;margin-right:8px;vertical-align:middle;cursor:pointer;flex-shrink:0;transition:box-shadow .2s`;
   _sqSpan.addEventListener('mouseenter', () => {
@@ -2175,7 +2170,6 @@ export function hideTooltip() {
   document.documentElement.style.removeProperty('--perk-accent-r');
   document.documentElement.style.removeProperty('--perk-accent-g');
   document.documentElement.style.removeProperty('--perk-accent-b');
-  document.documentElement.style.removeProperty('--perk-accent-fg');
   hideNoteLinkPopup(); // the trigger word this popup is linked to is about to disappear
   tooltipEl.style.display = 'none';
   tooltipEl.style.maxHeight = '';
