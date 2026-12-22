@@ -134,4 +134,10 @@ export const tips = [
     content: '<file src="wiki/tips/noosphere-distortion.md"></file>',
     author: '— Пояснение',
   },
+  {
+    id: 'foresee',
+    title: '📜 Предвиденье',
+    content: '<file src="wiki/tips/foresee.md"></file>',
+    author: '— Пояснение',
+  },
 ];

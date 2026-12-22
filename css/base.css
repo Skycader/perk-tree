@@ -330,11 +330,139 @@ mark {
   flex-shrink: 0;
 }
 
-/* Fallback for rendered markdown blockquotes (used by <quote> component) */
+/* Fallback for rendered markdown blockquotes */
 blockquote {
   border-left: 2px solid #3a4570;
   padding: 0.125rem 0.5rem;
   margin: 0.25rem 0;
   color: #7a8090;
+}
+
+/* ── <quote> CALLOUTS — Obsidian-style boxes ── */
+.md-info {
+  --callout-accent: #5aa9e6;
+  --callout-bg: rgba(50, 120, 160, 0.18);
+  --callout-border: rgba(90, 169, 230, 0.25);
+  background: var(--callout-bg);
+  border: 1px solid var(--callout-border);
+  border-radius: 4px;
+  padding: 0.45rem 0.7rem;
+  margin: 0.45rem 0;
+  color: inherit;
+}
+.md-info[data-info='info'] {
+  --callout-accent: #4da3e0;
+  --callout-bg: rgba(62, 128, 208, 0.14);
+  --callout-border: rgba(77, 163, 224, 0.28);
+}
+.md-info[data-info='tip'] {
+  --callout-accent: #3fb8b0;
+  --callout-bg: rgba(63, 184, 176, 0.12);
+  --callout-border: rgba(63, 184, 176, 0.28);
+}
+.md-info[data-info='success'] {
+  --callout-accent: #3fc070;
+  --callout-bg: rgba(40, 168, 96, 0.13);
+  --callout-border: rgba(63, 192, 112, 0.28);
+}
+.md-info[data-info='question'] {
+  --callout-accent: #d8b040;
+  --callout-bg: rgba(216, 176, 64, 0.12);
+  --callout-border: rgba(216, 176, 64, 0.28);
+}
+.md-info[data-info='warning'] {
+  --callout-accent: #e0a040;
+  --callout-bg: rgba(224, 144, 64, 0.13);
+  --callout-border: rgba(224, 160, 64, 0.32);
+}
+.md-info[data-info='danger'] {
+  --callout-accent: #e05050;
+  --callout-bg: rgba(204, 56, 56, 0.14);
+  --callout-border: rgba(224, 80, 80, 0.3);
+}
+.md-info[data-info='example'] {
+  --callout-accent: #a080e0;
+  --callout-bg: rgba(120, 64, 200, 0.13);
+  --callout-border: rgba(160, 128, 224, 0.28);
+}
+.md-info[data-info='quote'] {
+  --callout-accent: #9aa0b0;
+  --callout-bg: rgba(120, 128, 150, 0.1);
+  --callout-border: rgba(154, 160, 176, 0.24);
+}
+.md-info-title {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  color: var(--callout-accent);
+  font-weight: 700;
+  line-height: 1.3;
+}
+.md-info-icon {
+  width: 1.15em;
+  height: 1.15em;
+  flex-shrink: 0;
+}
+.md-info-content {
+  margin-top: 0.35rem;
+}
+.md-info-content > :first-child {
+  margin-top: 0;
+}
+.md-info-content > :last-child {
+  margin-bottom: 0;
+}
+.md-info-content p {
+  margin: 0.35rem 0;
+}
+.md-info-content ul,
+.md-info-content ol {
+  margin: 0.35rem 0;
+  padding-left: 1.25rem;
+}
+
+/* ── <quote> — highlighted title + quote block ── */
+.md-quote {
+  --_quote-accent: var(
+    --quote-accent,
+    var(--perk-accent-color, #c96a1e)
+  );
+  --_quote-fg: var(--quote-accent-fg, var(--perk-accent-fg, #140b05));
+  margin: 0.45rem 0;
+  border-left: 2px solid var(--_quote-accent);
+}
+.md-quote-title {
+  display: table;
+  background: var(--_quote-accent);
+  color: var(--_quote-fg);
+  font-weight: 700;
+  line-height: 1.3;
+  padding: 0.12rem 0.55rem;
+  border-radius: 0;
+}
+.md-quote-icon {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  margin-right: 0.35em;
+}
+.md-quote-content {
+  padding: 0.3rem 0.5rem 0.3rem 0.7rem;
+  color: #8a96a6;
+}
+.md-quote-content > :first-child {
+  margin-top: 0;
+}
+.md-quote-content > :last-child {
+  margin-bottom: 0;
+}
+.md-quote-content p {
+  margin: 0.3rem 0;
+  white-space: pre-line;
+}
+.md-quote-content ul,
+.md-quote-content ol {
+  margin: 0.3rem 0;
+  padding-left: 1.25rem;
 }
 

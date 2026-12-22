@@ -55,13 +55,16 @@ JetBrains Mono).
 ```
 сырой текст
   → processWikiLinkTags   [[...]]            (до marked)
+  → extractInfoTags       <info …>…</info>   (токены, до marked)
+  → extractQuoteTags      <quote …>…</quote> (токены, до marked)
   → marked.parse / parseInline
+  → restoreTags           <div class="md-info"> / <div class="md-quote">
   → processHighlightTags  ==текст== → <mark>
   → processNoteTags       <note id>
   → processTipTags        <tip id>
   → processPerkTags       <perk>
   → processSquareTags     <square color>
-  → processSvgTags        <svg name="tip|warning|laser|know-how|success">
+  → processSvgTags        <svg name="tip|warning|info|laser|know-how|success">
 ```
 
 `renderMD` — полный Markdown (абзацы); `renderLevelMD` — лёгкий вариант для

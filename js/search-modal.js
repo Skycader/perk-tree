@@ -2,6 +2,7 @@ import { CONFIG } from './load-config.js';
 import { notes } from './load-notes.js';
 import { tips } from '../configs/default/default.tips.js';
 import { resolvePerkInline, renderMD, renderLevelMD } from './markdown.js';
+import { accentFgForHex } from './constants.js';
 import { focusPerkById } from './perk-focus.js';
 import { hideTooltip } from './tooltip.js';
 import { showNoteLinkPopup, showTipPopup } from './note-link-popup.js';
@@ -244,6 +245,19 @@ function renderCard(entry) {
   // note/tip popup is already open), so applied unconditionally rather
   // than branching on entry.type.
   card.className = 'search-card note-link-trigger';
+  // <quote> inside the card follows the card's accent (square color for
+  // abilities/combos, the same gold/teal as their popups for notes/tips).
+  const quoteAccent =
+    entry.hex ??
+    (entry.type === 'note'
+      ? '#c8a038'
+      : entry.type === 'tip'
+        ? '#3fb8b0'
+        : null);
+  if (quoteAccent) {
+    card.style.setProperty('--quote-accent', quoteAccent);
+    card.style.setProperty('--quote-accent-fg', accentFgForHex(quoteAccent));
+  }
   const sqHtml =
     entry.hex != null
       ? `<div class="search-sq" style="background:${entry.hex}"></div>`

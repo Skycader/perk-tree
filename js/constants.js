@@ -68,6 +68,16 @@ export function hexToRgb(hex) {
   const n = parseInt(hex.replace('#', ''), 16);
   return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
 }
+// Readable foreground for solid fills using a perk accent color (e.g. <quote>).
+export function accentFgForHex(hex) {
+  const { r, g, b } = hexToRgb(hex);
+  const lin = (v) => {
+    const s = v / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  };
+  const L = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+  return L > 0.19 ? '#140b05' : '#f2f0ea';
+}
 export const FOCUS_DIM = 0.75; // затемнение фона при фокусе (0–1)
 
 // Дефолтный порядок вторичных окон тултипа. Каждое окно получает
@@ -184,6 +194,14 @@ export const SVG_ICONS = {
     <text x="7" y="10" text-anchor="middle"
       font-family="JetBrains Mono,monospace" font-size="9"
       font-weight="700" fill="#cc4038">!</text>
+  </svg>`,
+  info: `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 14 14"
+    style="display:inline-block;vertical-align:middle;flex-shrink:0">
+    <rect x="1" y="1" width="12" height="12" rx="3" ry="3"
+      fill="rgba(190,145,40,0.18)" stroke="#a88a40" stroke-width="1.2"/>
+    <text x="7" y="10" text-anchor="middle"
+      font-family="JetBrains Mono,monospace" font-size="9"
+      font-weight="700" fill="#c6a34d">!</text>
   </svg>`,
   laser: `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 14 14" style="display:inline-block;vertical-align:middle;flex-shrink:0">
   <rect x="1" y="1" width="12" height="12" rx="3" ry="3" fill="rgba(160,40,40,0.18)" stroke="#a03028" stroke-width="1.2"></rect>

@@ -194,24 +194,180 @@ export function processWikiLinkTags(text) {
   );
 }
 
-// Replace <quote title="...">content</quote> with a highlighted title and
-// blockquote lines. Runs BEFORE marked.parse so the generated markdown is
-// rendered normally (==title== becomes <mark> via processHighlightTags,
-// > lines become a blockquote via marked).
-export function processQuoteTags(text) {
-  return text.replace(
-    /<quote\s+([^>]*)>([\s\S]*?)<\/quote>/gi,
-    (full, attrs, inner) => {
-      const title = attrs.match(/\btitle="([^"]*)"/)?.[1];
-      if (title == null) return full;
-      const content = inner.replace(/\r\n/g, '\n').replace(/^\n+|\n+$/g, '');
-      const quoteLines = content
-        .split('\n')
-        .map((line) => `> ${line}`)
-        .join('\n');
-      return `== ${title} ==\n${quoteLines}`;
+// ── <info> CALLOUTS (Obsidian-style) and <quote> blocks ──
+// <info title="...">content</info> or <info type="warning" title="...">content</info>.
+// <quote title="...">content</quote> renders as a highlighted title + quote.
+// Content is Markdown and goes through the normal render pipeline.
+const CALLOUT_TYPE_ALIASES = {
+  note: 'note',
+  abstract: 'note',
+  summary: 'note',
+  tldr: 'note',
+  todo: 'note',
+  info: 'info',
+  tip: 'tip',
+  hint: 'tip',
+  important: 'tip',
+  success: 'success',
+  check: 'success',
+  done: 'success',
+  question: 'question',
+  help: 'question',
+  faq: 'question',
+  warning: 'warning',
+  caution: 'warning',
+  attention: 'warning',
+  failure: 'danger',
+  fail: 'danger',
+  missing: 'danger',
+  danger: 'danger',
+  error: 'danger',
+  bug: 'danger',
+  example: 'example',
+  quote: 'quote',
+  cite: 'quote',
+};
+
+const CALLOUT_DEFAULT_TITLES = {
+  note: 'Заметка',
+  info: 'Информация',
+  tip: 'Подсказка',
+  success: 'Готово',
+  question: 'Вопрос',
+  warning: 'Предупреждение',
+  danger: 'Опасность',
+  example: 'Пример',
+  quote: 'Цитата',
+};
+
+const CALLOUT_ICONS = {
+  note: `<path d="M11.3 2.7a1.6 1.6 0 0 1 2.2 2.2L5.7 12.7l-3 .8.8-3 7.8-7.8z"/><path d="M10 4l2 2"/>`,
+  info: `<circle cx="8" cy="8" r="6"/><path d="M8 7.2v4"/><circle cx="8" cy="4.9" r="0.7" fill="currentColor" stroke="none"/>`,
+  tip: `<path d="M5.4 10.4a4 4 0 1 1 5.2 0c-.6.5-.8 1-.8 1.6H6.2c0-.6-.2-1.1-.8-1.6z"/><path d="M6.6 13.6h2.8"/>`,
+  success: `<circle cx="8" cy="8" r="6"/><path d="M5.2 8.2l1.8 1.8 3.8-4"/>`,
+  question: `<circle cx="8" cy="8" r="6"/><path d="M6.2 6.2a1.9 1.9 0 1 1 2.9 1.6c-.7.4-1.1.8-1.1 1.7"/><circle cx="8" cy="11.5" r="0.65" fill="currentColor" stroke="none"/>`,
+  warning: `<path d="M8 2.2l6 11H2l6-11z"/><path d="M8 6v3.4"/><circle cx="8" cy="11.6" r="0.65" fill="currentColor" stroke="none"/>`,
+  danger: `<circle cx="8" cy="8" r="6"/><path d="M5.8 5.8l4.4 4.4M10.2 5.8l-4.4 4.4"/>`,
+  example: `<path d="M5.5 4.5h8M5.5 8h8M5.5 11.5h8"/><circle cx="2.8" cy="4.5" r="0.8" fill="currentColor" stroke="none"/><circle cx="2.8" cy="8" r="0.8" fill="currentColor" stroke="none"/><circle cx="2.8" cy="11.5" r="0.8" fill="currentColor" stroke="none"/>`,
+  quote: `<path d="M3 5h4v4H4.5c0 1.6.7 2.4 2 2.8M9 5h4v4h-2.5c0 1.6.7 2.4 2 2.8"/>`,
+};
+
+function calloutIcon(type) {
+  return `<svg class="md-info-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${CALLOUT_ICONS[type] || CALLOUT_ICONS.note}</svg>`;
+}
+
+function escapeHtmlText(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function readAttr(attrs, name) {
+  const m = new RegExp(`\\b${name}=(?:"([^"]*)"|'([^']*)')`, 'i').exec(attrs);
+  return m ? (m[1] ?? m[2] ?? '') : null;
+}
+
+let _mdTagTokenSeq = 0;
+
+// Runs BEFORE marked.parse: swaps each tag for a token so the outer markdown
+// is parsed normally, then restoreTags() builds the final HTML around the
+// parsed content after marked.
+function extractInfoTags(text) {
+  const items = [];
+  const out = text.replace(
+    /<info(?:\s+([^>]*?))?\s*>([\s\S]*?)<\/info>/gi,
+    (_, attrs, inner) => {
+      const token = `MDINFOTOKEN${++_mdTagTokenSeq}END`;
+      const typeRaw = (readAttr(attrs || '', 'type') || 'note')
+        .trim()
+        .toLowerCase();
+      const type = CALLOUT_TYPE_ALIASES[typeRaw] || 'note';
+      const titleAttr = readAttr(attrs || '', 'title');
+      items.push({
+        token,
+        type,
+        title:
+          titleAttr !== null ? titleAttr : CALLOUT_DEFAULT_TITLES[type] || '',
+        inner,
+      });
+      return `\n\n${token}\n\n`;
     },
   );
+  return { text: out, items };
+}
+
+function extractQuoteTags(text) {
+  const items = [];
+  const out = text.replace(
+    /<quote(?:\s+([^>]*?))?\s*>([\s\S]*?)<\/quote>/gi,
+    (_, attrs, inner) => {
+      const token = `MDQUOTETOKEN${++_mdTagTokenSeq}END`;
+      const titleAttr = readAttr(attrs || '', 'title');
+      const iconAttr = readAttr(attrs || '', 'icon');
+      items.push({
+        token,
+        title: titleAttr !== null ? titleAttr : '',
+        icon: iconAttr !== null ? iconAttr.trim() : '',
+        inner,
+      });
+      return `\n\n${token}\n\n`;
+    },
+  );
+  return { text: out, items };
+}
+
+function renderInnerMarkdown(inner) {
+  const content = inner.replace(/\r\n/g, '\n').replace(/^\n+|\n+$/g, '');
+  return typeof marked !== 'undefined'
+    ? marked.parse(content)
+    : escapeHtmlText(content).replace(/\n/g, '<br>');
+}
+
+function renderInfo(q) {
+  const innerHtml = renderInnerMarkdown(q.inner);
+  const title = q.title ? `<span>${escapeHtmlText(q.title)}</span>` : '';
+  return `<div class="md-info" data-info="${q.type}"><div class="md-info-title">${calloutIcon(q.type)}${title}</div><div class="md-info-content">${innerHtml}</div></div>`;
+}
+
+function renderQuote(q) {
+  const innerHtml = renderInnerMarkdown(q.inner);
+  const iconKey = (q.icon || '').trim();
+  let iconHtml = '';
+  if (iconKey) {
+    const svgIcon = SVG_ICONS[iconKey];
+    if (svgIcon) {
+      iconHtml = `<span class="md-quote-icon">${svgIcon}</span>`;
+    } else {
+      const calloutType = CALLOUT_TYPE_ALIASES[iconKey.toLowerCase()];
+      if (calloutType) {
+        iconHtml = `<span class="md-quote-icon">${calloutIcon(calloutType)}</span>`;
+      }
+    }
+  }
+  const title =
+    q.title || iconHtml
+      ? `<div class="md-quote-title">${iconHtml}${
+          q.title ? escapeHtmlText(q.title) : ''
+        }</div>`
+      : '';
+  return `<div class="md-quote">${title}<div class="md-quote-content">${innerHtml}</div></div>`;
+}
+
+function restoreTags(html, items, render) {
+  if (!items.length) return html;
+  return items.reduce((acc, q) => {
+    const re = new RegExp(`<p>\\s*${q.token}\\s*</p>|${q.token}`, 'g');
+    const out = render(q);
+    return acc.replace(re, () => out);
+  }, html);
+}
+
+// Standalone helper (kept exported): renders <quote> tags directly to HTML.
+export function processQuoteTags(text) {
+  const { text: out, items } = extractQuoteTags(text);
+  return restoreTags(out, items, renderQuote);
 }
 
 // Replace <square color="#hex"></square> with an inline colored square —
@@ -284,19 +440,21 @@ function dedent(text) {
 // Uses parseInline for simple text, full parse only when block MD detected.
 export function renderLevelMD(text) {
   if (!text) return '';
-  const preprocessed = processQuoteTags(
-    processWikiLinkTags(
-      dedent(text)
-        .replace(/<line-break\s*\/?>(<\/line-break>)?/gi, '<br>')
-        .replace(
-          /<empty-line\s*\/?>(<\/empty-line>)?/gi,
-          '<span class="md-blank-line"></span>',
-        ),
-    ),
+  const normalized = processWikiLinkTags(
+    dedent(text)
+      .replace(/<line-break\s*\/?>(<\/line-break>)?/gi, '<br>')
+      .replace(
+        /<empty-line\s*\/?>(<\/empty-line>)?/gi,
+        '<span class="md-blank-line"></span>',
+      ),
   );
-  const hasBlock = /^\s*(#{1,6} |[*\-+] |\d+\. |>|\|.*\|)/m.test(
-    preprocessed,
-  );
+  const info = extractInfoTags(normalized);
+  const quote = extractQuoteTags(info.text);
+  const preprocessed = quote.text;
+  const hasBlock =
+    quote.items.length > 0 ||
+    info.items.length > 0 ||
+    /^\s*(#{1,6} |[*\-+] |\d+\. |>|\|.*\|)/m.test(preprocessed);
   let html;
   if (typeof marked !== 'undefined') {
     html = hasBlock
@@ -305,6 +463,8 @@ export function renderLevelMD(text) {
   } else {
     html = preprocessed.replace(/\n/g, '<br>');
   }
+  html = restoreTags(html, info.items, renderInfo);
+  html = restoreTags(html, quote.items, renderQuote);
   return processSvgTags(
     processSquareTags(
       processPerkTags(
@@ -317,23 +477,26 @@ export function renderLevelMD(text) {
 export function renderMD(text) {
   if (!text) return '';
   // normalise explicit line-break tags and \n before markdown parsing
-  let preprocessed = processQuoteTags(
-    processWikiLinkTags(
-      dedent(text)
-        .replace(/<line-break\s*\/?>(<\/line-break>)?/gi, '  \n') // → MD hard break
-        .replace(
-          /<empty-line\s*\/?>(<\/empty-line>)?/gi,
-          '<span class="md-blank-line"></span>',
-        )
-        .replace(/\\n/g, '  \n'), // literal \n in config strings → MD hard break
-    ),
+  const normalized = processWikiLinkTags(
+    dedent(text)
+      .replace(/<line-break\s*\/?>(<\/line-break>)?/gi, '  \n') // → MD hard break
+      .replace(
+        /<empty-line\s*\/?>(<\/empty-line>)?/gi,
+        '<span class="md-blank-line"></span>',
+      )
+      .replace(/\\n/g, '  \n'), // literal \n in config strings → MD hard break
   );
+  const info = extractInfoTags(normalized);
+  const quote = extractQuoteTags(info.text);
+  const preprocessed = quote.text;
   let html;
   if (typeof marked !== 'undefined') {
     html = marked.parse(preprocessed);
   } else {
     html = preprocessed.replace(/\n/g, '<br>');
   }
+  html = restoreTags(html, info.items, renderInfo);
+  html = restoreTags(html, quote.items, renderQuote);
   return processSvgTags(
     processSquareTags(
       processPerkTags(
