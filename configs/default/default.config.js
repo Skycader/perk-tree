@@ -95,7 +95,6 @@ export const CONFIG = {
               src: 'assets/avatar_2257_3063.jpg',
             },
           ],
-          requiredPerks: ['shadowTelekinesis'],
           description:
             'Определяет способность структуры Тени поглощать и рассеивать механические, химические и электрические воздействия. Включает расчет эквивалента бронирования против баллистических калибров, устойчивости к агрессивным средам до гексафторантимоната водорода, а также лимитов поглощения электрического тока — от бытовой розетки до прямых ударов грозовых молний.',
         },
@@ -118,28 +117,29 @@ export const CONFIG = {
         {
           id: 'shadowFlight',
           tier: 'b-tier',
-          name: 'Левитация',
           requiredPerks: [
-            'shadowTelekinesis',
-            'shadowPrecision',
-            'shadowEnergyCapacity',
+            'shadowTelekinesis:2',
+            'shadowPrecision:2',
+            'shadowEnergyCapacity:2',
           ],
+          name: 'Левитация',
           description:
             'Определяет способность Тени генерировать векторизированную подъемную силу и осуществлять стабилизацию тела хозяина Тени в воздушной среде и вакууме. Включает расчет маршевой скорости трехмерного маневрирования, компенсации инерционных перегрузок и преодоления плотных слоев атмосферы.',
         },
         {
           id: 'shadowLifeSupport',
           tier: 'a-tier',
+          requiredPerks: [
+            'shadowKineticContour:3',
+            'shadowMirrorStorage:3',
+            'shadowDurability:3',
+            'shadowEnergyCapacity:3',
+          ],
           name: 'Жизнеобеспечение',
           img: 'assets/harmons_1920_1080.mp4',
           // комбо сразу после уровней, видео — последним
           priority: ['COMBO', 'SNIPPET', 'AUDIO', 'EXTRA', 'TIP', 'IMG'],
           positions: { img: 3 }, // видео — в следующей колонке справа от комбо
-          requiredPerks: [
-            'shadowHealing',
-            'shadowMirrorStorage',
-            'shadowKineticContour',
-          ],
           description:
             'Определяет автономность биологического организма хозяина в экстремальных средах. Включает расчет длительности работы органов без кислорода, воды и нутриентов, параметры термодинамического поглощения или рассеивания внешнего тепла до 50 000 К, а также барьерную защиту от радиационного фона в Зивертах.',
         },
@@ -196,6 +196,7 @@ export const CONFIG = {
         {
           id: 'shadowMindRead',
           tier: 'b-tier',
+          requiredPerks: ['shadowRadar:2', 'shadowVisor:2'],
           name: 'Когнитивное восприятие',
           description:
             'Определяет способность ментата считывать состояние сознания цели на расстоянии. Включает пошаговое усложнение от настроения, намерений и лжи до ощущений, слуха и зрения цели, затем акустических мыслей, образов и долговременной памяти. Дальность растёт на 10 м с каждым уровнем и достигает 100 м.<br><br>До 7 уровня это не чтение мыслей: ментат знает, что цель чувствует и что намерена сделать, но не знает, о чём она думает.<br><br>Спрятать или защитить свои мысли от другого ментата невозможно.',
@@ -203,6 +204,7 @@ export const CONFIG = {
         {
           id: 'shadowPerception',
           tier: 'b-tier',
+          requiredPerks: ['shadowRadar:2', 'shadowRange:2'],
           name: 'Акустическое восприятие',
           img: 'assets/acustic_1920_1080.mp4',
           audio: true,
@@ -212,6 +214,7 @@ export const CONFIG = {
         {
           id: 'shadowTactilePerception',
           tier: 'b-tier',
+          requiredPerks: ['shadowPrecision:2'],
           name: 'Тактильное восприятие',
           img: 'assets/blood_1280_720.mp4',
           positions: { extra: 1 },
@@ -296,8 +299,8 @@ export const CONFIG = {
         {
           id: 'TWT', //Tachyon warning testament (analog for Radar warning receiver / RWR)
           tier: 'a-tier',
+          requiredPerks: ['shadowTachyonCatcher:5'],
           name: 'СПО',
-          requiredPerks: ['shadowTachyonCatcher'],
           img: 'assets/rwr_220_220.gif',
           audios: [
             {
@@ -336,7 +339,7 @@ export const CONFIG = {
         {
           id: 'shadowKineticContour',
           tier: 'b-tier',
-          requiredPerks: ['shadowTelekinesis'],
+          requiredPerks: ['shadowTelekinesis:2'],
           name: 'Молекулярно-кинетический контур',
           description:
             'Определяет способность Тени принудительно изменять скорость движения молекул на своей поверхности и управлять векторами элементарных зарядов. Включает расчет температурного диапазона от 0 К до 50 000 К, радиуса генерации искусственных электромагнитных импульсов (ЭМИ) до 10 км и создания локальных магнитных аномалий.',
@@ -344,6 +347,7 @@ export const CONFIG = {
         {
           id: 'shadowTelekinesis',
           tier: 'c-tier',
+          requiredPerks: ['shadowRange:1'],
           name: 'Телекинез',
           img: 'assets/telekenesys_1920_1080.mp4',
           description:
@@ -352,6 +356,7 @@ export const CONFIG = {
         {
           id: 'shadowCognitive',
           tier: 'b-tier',
+          requiredPerks: ['shadowMindRead:3'],
           name: 'Когнитивное воздействие',
           description:
             'Определяет способность ментата создавать у цели иллюзии и управлять её телом без физического контакта. Включает пошаговое усложнение от тактильных, акустических и визуальных иллюзий до паралича, управления конечностью, полного контроля тела и внедрения ложных воспоминаний. Дальность растёт на 10 м с каждым уровнем и достигает 100 м. Иллюзии существуют только в сознании цели: окружающие и приборы их не видят, в отличие от голограмм Иллюзии Тени.<br><br>Ментат высокого уровня способен контролировать ментата низкого. Ментаты идентичного уровня входят в партер: ни один не может воздействовать на другого.' +
@@ -360,13 +365,13 @@ export const CONFIG = {
         {
           id: 'shadowSoulCommunion',
           tier: 'a-tier',
+          requiredPerks: [
+            'shadowMindRead:10',
+            'shadowCognitive:10',
+            'shadowEnergyCapacity:5',
+          ],
           name: 'Общение с душой',
           // самый дорогой перк древа: собирает вместе почти все ветки
-          requiredPerks: [
-            'shadowMindRead:10', // услышать душу
-            'shadowCognitive:10', // вести диалог и менять разум
-            'shadowEnergyCapacity:5', // оплатить всё это энергией
-          ],
           description:
             'Определяет способность хозяина Тени устанавливать прямой метафизический контакт с душой цели на расстоянии. Включает расчет максимальной дальности связи до 20 000 км, емкости параллельных каналов подключения и коэффициента топологического замедления времени внутри ментального пространства',
         },
@@ -379,6 +384,7 @@ export const CONFIG = {
         {
           id: 'shadowCamouflage',
           tier: 'b-tier',
+          requiredPerks: ['shadowVisor:2', 'shadowRadar:2'],
           name: 'Маскировочное покрытие',
           img: 'assets/predator_540_450.gif',
           description:
@@ -387,6 +393,11 @@ export const CONFIG = {
         {
           id: 'shadowShadowIllusion',
           tier: 'b-tier',
+          requiredPerks: [
+            'shadowCamouflage:3',
+            'shadowVisor:2',
+            'shadowEnergyCapacity:2',
+          ],
           name: 'Иллюзия Тени',
           img: 'assets/holograms_1920_1080.mp4',
           description:
@@ -395,6 +406,7 @@ export const CONFIG = {
         {
           id: 'shadowShapeshift',
           tier: 'b-tier',
+          requiredPerks: ['shadowTactilePerception:3', 'shadowDurability:2'],
           name: 'Перевоплощение',
           img: 'assets/guise_1920_1080.mp4',
           tip: `<empty-line>Перевоплощение требует точечной концентрации воли или материальный образчик ДНК.<empty-line>`,
@@ -404,19 +416,26 @@ export const CONFIG = {
         {
           id: 'shadowDensityManipulation',
           tier: 'a-tier',
+          requiredPerks: [
+            'shadowShapeshift:3',
+            'shadowStrength:3',
+            'shadowDurability:3',
+            'shadowEnergyCapacity:3',
+          ],
           name: 'Молекулярная плотность',
           img: 'assets/seth_1920_1080.mp4',
-          requiredPerks: [
-            'shadowStrength',
-            'shadowDurability',
-            'shadowEnergyCapacity',
-          ],
           description:
             'Определяет способность Тени изменять молекулярную плотность хозяина Тени посредством гравитационного сжатия пространства без деформации молекулярного состава плоти. Включает расчет коэффициента разрежения материи для пошагового открытия фазовой призрачности и беспрепятственного прохождения рук и тела сквозь твердые преграды — от древесины дуба до урановых бронеэкранов.',
         },
         {
           id: 'shadowSizeManipulation',
           tier: 'a-tier',
+          requiredPerks: [
+            'shadowShapeshift:3',
+            'shadowStrength:3',
+            'shadowDurability:3',
+            'shadowEnergyCapacity:3',
+          ],
           name: 'Гравитационное линзирование',
           imgs: [
             {
@@ -429,11 +448,6 @@ export const CONFIG = {
             },
           ],
           // slider: true,
-          requiredPerks: [
-            'shadowStrength',
-            'shadowDurability',
-            'shadowEnergyCapacity',
-          ],
           description:
             'Определяет способность Тени изменять метрические габариты хозяина Тени в обе стороны посредством гравитационного линзирования пространства без деформации молекулярного состава плоти. Включает последовательное расширение диапазона масштабирования от муравьиного микро-сжатия для абсолютной скрытности и колоссального макро-расширения.',
         },
@@ -446,15 +460,20 @@ export const CONFIG = {
         {
           id: 'shadowEnergyShield',
           tier: 'b-tier',
+          requiredPerks: ['shadowDurability:2', 'shadowEnergyCapacity:2'],
           name: 'Энергетический щит',
           img: 'assets/shield_1920_1080.mp4',
-          requiredPerks: ['shadowDurability', 'shadowEnergyCapacity'],
           description:
             'Определяет способность Тени генерировать пространственный силовой купол для поглощения внешних воздействий. Включает расчет радиуса барьера, времени удержания и спектра угроз от пистолетных калибров до ударов молний и ракет. Функционал купола в первую очередь предназначен для защиты союзников, бронетехники и тактических позиций, дублируя собственную прочность хозяина Тени.',
         },
         {
           id: 'shadowSuppressField',
           tier: 's-tier',
+          requiredPerks: [
+            'shadowSoulWill:5',
+            'shadowEnergyShield:5',
+            'shadowEnergyCapacity:5',
+          ],
           name: 'Подавляющее поле',
           description: `Определяет способность Тени создавать поле, подавляющее все сверхспособности в радиусе действия. Определяет способность Тени генерировать замкнутый пространственный купол, блокирующий работу любых сверхспособностей и паранормальных механик противника. Включает постоянную пассивную защиту хозяина и союзников от ментального воздействия, а также расчет радиуса поля до 100 км и времени удержания до 24 часов.
             <br><br>
@@ -477,13 +496,14 @@ export const CONFIG = {
         {
           id: 'shadowSword',
           tier: 'a-tier',
+          requiredPerks: [
+            'shadowKineticContour:3',
+            'shadowPrecision:3',
+            'shadowStrength:3',
+            'shadowEnergyCapacity:3',
+          ],
           name: 'Рассекающий Звёзды',
           img: 'assets/sword_700_400.gif',
-          requiredPerks: [
-            'shadowPrecision',
-            'shadowStrength',
-            'shadowEnergyCapacity',
-          ],
           description:
             'Определяет способность Тени формировать направленное плазменное или волновое лезвие с высокой проникающей способностью. Включает расчет длины режущей кромки, глубины термического и механического разделения материалов, а также формирование направленных кинетических векторов давления при взмахах.',
         },
@@ -498,6 +518,11 @@ export const CONFIG = {
         {
           id: 'shadowMissiles',
           tier: 'a-tier',
+          requiredPerks: [
+            'shadowPredatorArsenal:3',
+            'shadowRadar:3',
+            'shadowEnergyCapacity:3',
+          ],
           name: 'Самонаводящиеся ракеты',
           description:
             'Определяет способность Тени генерировать и запускать управляемое ракетное вооружение. Включает расчет плотности залпа, дальности полета снарядов и архитектуры систем наведения по тепловым, оптическим, радиолокационным и теневым подписям целей.',
@@ -505,6 +530,12 @@ export const CONFIG = {
         {
           id: 'shadowPlasmaCannon',
           tier: 'a-tier',
+          requiredPerks: [
+            'shadowKineticContour:3',
+            'shadowPredatorArsenal:3',
+            'shadowPrecision:3',
+            'shadowEnergyCapacity:3',
+          ],
           name: 'Плазменная пушка',
           img: 'assets/plasma_cannon_1280_720.mp4',
           description: `Определяет способность Тени генерировать интегрированное плазменное орудие. Включает расчет начальной скорости сгустка, дистанции поражения и логики наведения (MCLOS, SACLOS, ACLOS) с вычислением глубины термической деструкции и испарения материалов при температурах до 50 000 К.<br><br><svg name="know-how"></svg> Амюоны не генерируют плазму из ничего — они локально захватывают, сжимают и магнитогидродинамически разгоняют молекулы окружающего воздуха до околоплазменного состояния, после чего выстреливают перегретым сгустком по заданному вектору. В вакууме без внешней газовой среды генерация плазмы невозможна.`,
@@ -512,6 +543,11 @@ export const CONFIG = {
         {
           id: 'shadowPredatorArsenal',
           tier: 'b-tier',
+          requiredPerks: [
+            'shadowFists:2',
+            'shadowClaws:2',
+            'shadowPrecision:2',
+          ],
           name: 'Вооружение Всехищника',
           description:
             'Определяет тактический арсенал Тени, включающий телескопические копья, смарт-диски, сюрикены, сеткомёты, мины и лук. Включает расчет плотности боезапаса, дальности применения снарядов и интеграции систем инфракрасного и лазерного самонаведения боевых элементов.',
@@ -519,6 +555,11 @@ export const CONFIG = {
         {
           id: 'shadowExplosion',
           tier: 's-tier',
+          requiredPerks: [
+            'shadowPlasmaCannon:5',
+            'shadowEnergyShield:5',
+            'shadowEnergyCapacity:5',
+          ],
           name: 'Сферический взрыв',
           img: 'assets/spherific_blast_1920_1080.mp4',
           description:
@@ -527,8 +568,8 @@ export const CONFIG = {
         {
           id: 'shadowTimeAcceleration',
           tier: 'b-tier',
+          requiredPerks: ['shadowKineticContour:3', 'shadowReaction:2'],
           name: 'Ускорение времени',
-          requiredPerks: ['shadowTimeStop'],
           description:
             'Определяет способность Тени искусственно нагнетать локальную энтропию посредством ускорения временного потока при тактильном контакте.',
         },
@@ -541,8 +582,13 @@ export const CONFIG = {
         {
           id: 'shadowHealing',
           tier: 'a-tier',
+          requiredPerks: [
+            'shadowTactilePerception:3',
+            'shadowKineticContour:3',
+            'shadowTelekinesis:3',
+            'shadowEnergyCapacity:3',
+          ],
           name: 'Регенерация тканей',
-          requiredPerks: ['shadowMatterManipulation', 'shadowTelekinesis'],
           imgs: [
             {
               title: 'Мгновенная регенарция тканей',
@@ -568,6 +614,11 @@ export const CONFIG = {
         {
           id: 'shadowDrones',
           tier: 'a-tier',
+          requiredPerks: [
+            'shadowAutonomy:3',
+            'shadowRadar:3',
+            'shadowEnergyCapacity:3',
+          ],
           name: 'Дроны',
           imgs: [
             {
@@ -581,6 +632,7 @@ export const CONFIG = {
         {
           id: 'shadowBeacon',
           tier: 'b-tier',
+          requiredPerks: ['shadowRadar:2', 'shadowRange:2'],
           name: 'Маяки',
           switchMode: 'tabs',
           imgs: [
@@ -605,6 +657,11 @@ export const CONFIG = {
         {
           id: 'shadowMirrorAccess',
           tier: 'a-tier',
+          requiredPerks: [
+            'shadowMirrorStorage:3',
+            'shadowRange:3',
+            'shadowEnergyCapacity:3',
+          ],
           name: 'Доступ к зеркальному измерению',
           img: 'assets/mirror-jump_1920_1080.mp4',
           description:
@@ -613,6 +670,7 @@ export const CONFIG = {
         {
           id: 'shadowMirrorStorage',
           tier: 'b-tier',
+          requiredPerks: ['shadowTelekinesis:2', 'shadowEnergyCapacity:2'],
           name: 'Хранение материи',
           description:
             'Определяет способность Тени размещать и консервировать неодушевленные физические объекты внутри зеркального подпространства. Включает расчет предельной удерживаемой массы материи, времени пространственного перевода объектов в реальность и стабильности геометрии кармана — от легкого стрелкового оружия до 5000 тонн тяжелых фортификационных экранов.',
@@ -620,6 +678,7 @@ export const CONFIG = {
         {
           id: 'shadowMirrorTravel',
           tier: 'a-tier',
+          requiredPerks: ['shadowMirrorAccess:5', 'shadowMobility:3'],
           name: 'Быстрое перемещение',
           img: 'assets/mirror-jump_1920_1080.mp4',
           description: `Определяет способность Тени использовать геометрию <note id="omut">зеркального измерения</note> для топологического сжатия пространства. Это похоже на недолгий заплыв в зеркальном океане, **достигнув дна** с обратной стороны вы всплываете в уже другом месте.
@@ -636,6 +695,11 @@ export const CONFIG = {
         {
           id: 'shadowMirrorWorld',
           tier: 's-tier',
+          requiredPerks: [
+            'shadowMirrorAccess:5',
+            'shadowMirrorTravel:5',
+            'shadowLifeCreator:5',
+          ],
           name: 'Зеркальный мир',
           img: 'assets/mirror-world_1000_1100.jpg',
           description:
@@ -644,6 +708,11 @@ export const CONFIG = {
         {
           id: 'shadowSoulWill',
           tier: 'a-tier',
+          requiredPerks: [
+            'shadowMirrorAccess:5',
+            'shadowAutonomy:3',
+            'shadowEnergyCapacity:3',
+          ],
           name: 'Воля души',
           description:
             'Определяет метафизическую способность души хозяина Тени покидать биологическую плоть в момент гибели и автономно перемещаться в зеркальное измерение. Включает расчет времени сохранения целостности духа в зазеркалье и параметров принудительного вселения, подавления и подчинения чужой человеческой воли для обретения нового тела.',
@@ -657,6 +726,11 @@ export const CONFIG = {
         {
           id: 'shadowTimeStop',
           tier: 's-tier',
+          requiredPerks: [
+            'shadowForesee:5',
+            'shadowTimeAcceleration:5',
+            'shadowEnergyCapacity:5',
+          ],
           name: 'Остановка времени',
           img: 'assets/time_bend_1280_720.mp4',
           description:
@@ -666,16 +740,24 @@ export const CONFIG = {
         {
           id: 'shadowForesee',
           tier: 'a-tier',
+          requiredPerks: [
+            'shadowRadar:5',
+            'shadowVisor:5',
+            'shadowAutonomy:5',
+          ],
           name: 'Режим предвиденья',
-          requiredPerks: ['shadowRadar:5', 'shadowVisor:5'],
           description:
             'Определяет способность Тени просчитывать ближайшее будущее по текущему положению атомов в окружающем пространстве. Это не образы будущего и не ясновидение, а вычислительная система. Тень не предугадывает — она почти наверняка знает, что произойдёт, но максимум на 10–12 секунд вперёд. Такой горизонт полезен для боя, а не для планирования. Требует предварительной активации. Включает временной горизонт, точность расчёта и энергозатраты.',
         },
         {
           id: 'shadowTachyonCatcher',
           tier: 'a-tier',
+          requiredPerks: [
+            'shadowRadar:5',
+            'shadowVisor:5',
+            'shadowPerception:3',
+          ],
           name: 'Улавливатель Тахионов',
-          requiredPerks: ['shadowRadar:5', 'shadowVisor:5'],
           imgs: [
             {
               src: 'assets/gradient_1024_150.png',
@@ -698,6 +780,11 @@ export const CONFIG = {
         {
           id: 'shadowAwakening',
           tier: 'a-tier',
+          requiredPerks: [
+            'shadowSoulCommunion:5',
+            'shadowMindRead:3',
+            'shadowEnergyCapacity:3',
+          ],
           name: 'Пробуждение Тени',
           description:
             'Определяет способность хозяина Тени принудительно инициировать метафизическую структуру духа обычного человека для пробуждения в нем Тени. Включает расчет процентного шанса на успех от 5% до 95% и времени протекания процесса, где провал воли реципиента ведет к мгновенному выжиганию личности и биологической смерти.<br><br><svg name="warning"></svg> Только <note id="ne-razumny">**чистая душа**</note> способна обрести тень души.',
@@ -711,13 +798,14 @@ export const CONFIG = {
         {
           id: 'shadowMatterManipulation',
           tier: 's-tier',
-          name: 'Манипуляция материей',
           requiredPerks: [
             'shadowTelekinesis:5',
             'shadowTactilePerception:3',
             'shadowPrecision:5',
             'shadowEnergyCapacity:5',
+            'shadowDensityManipulation:5',
           ],
+          name: 'Манипуляция материей',
           imgs: [
             {
               title: 'Манипуляция материей',
@@ -732,6 +820,12 @@ export const CONFIG = {
         {
           id: 'shadowLifeCreator',
           tier: 'a-tier',
+          requiredPerks: [
+            'shadowTactilePerception:3',
+            'shadowKineticContour:3',
+            'shadowTelekinesis:3',
+            'shadowEnergyCapacity:3',
+          ],
           name: 'Творец жизни',
           description:
             'Определяет способность Тени синтезировать живую биологическую материю на атомарном и генетическом уровнях. Включает последовательное открытие модулей Микробиологии, Органики и Высшей жизни для сборки организмов — от одноклеточных бактерий до пустых человеческих тел-носителей на стадии двенадцатилетнего ребенка.',
@@ -745,6 +839,7 @@ export const CONFIG = {
         {
           id: 'shadowAutonomy',
           tier: 'b-tier',
+          requiredPerks: ['shadowVisor:2', 'shadowEnergyCapacity:2'],
           name: 'Автономность Тени',
           description:
             'Определяет уровень интеллекта Тени и её способность действовать самостоятельно, а также расширяет когнитивные возможности оператора. Включает расчет коэффициента SIQ, вычислительной мощности до 1000 экзафлопс и доступного объема долговременной памяти хозяина Тени в Экзабайтах.',
@@ -771,6 +866,11 @@ export const CONFIG = {
         {
           id: 'shadowFateWeaver',
           tier: 's-tier',
+          requiredPerks: [
+            'shadowForesee:5',
+            'shadowTachyonCatcher:5',
+            'shadowAutonomy:5',
+          ],
           name: 'Вершитель судеб',
           img: 'assets/dice_1920_1080.mp4',
           description:
@@ -785,6 +885,11 @@ export const CONFIG = {
         {
           id: 'shadowNoosphere',
           tier: 's-tier',
+          requiredPerks: [
+            'shadowSoulCommunion:5',
+            'shadowAutonomy:5',
+            'shadowPerception:5',
+          ],
           name: 'Связь с Ноосферой',
           description: `Определяет доступ к ноосфере — пассивному информационному полю реальности, содержащему **все объективные факты**. С уровнем растёт скорость извлечения данных: от бинарных запросов до полноценной реконструкции событий прошлого.
           <br><br>
@@ -801,6 +906,11 @@ export const CONFIG = {
         {
           id: 'shadowSoulCapture',
           tier: 'a-tier',
+          requiredPerks: [
+            'shadowMindRead:5',
+            'shadowCognitive:5',
+            'shadowEnergyCapacity:5',
+          ],
           name: 'Захват души',
           img: 'assets/soul-out_1920_1080.mp4',
           description:
@@ -816,13 +926,13 @@ export const CONFIG = {
         {
           id: 'shadowAnimaSpawn',
           tier: 's-tier',
-          name: 'Рождение анимы',
           requiredPerks: [
-            'shadowLifeCreator',
-            'shadowSoulCapture',
-            'shadowSoulCommunion',
-            'shadowSoulWill',
+            'shadowLifeCreator:5',
+            'shadowSoulCapture:5',
+            'shadowSoulCommunion:5',
+            'shadowSoulWill:5',
           ],
+          name: 'Рождение анимы',
           description: `Позволяет сознательно создать живое существо, наделенное осколком души.`,
           extra: `
             - Анима знает все мысли Анимуса, его чувства и общее состояние на любом расстоянии.
@@ -840,21 +950,25 @@ export const CONFIG = {
         {
           id: 'shadowSoulAnchor',
           tier: 's-tier',
+          requiredPerks: [
+            'shadowLifeCreator:5',
+            'shadowLifeSupport:5',
+            'shadowEnergyCapacity:5',
+          ],
           name: 'Якорь души',
-          requiredPerks: ['shadowLifeCreator', 'shadowEnergyCapacity'],
           description:
             'Определяет ультимативную способность Тени переносить и принудительно заземлять ядро души в негуманоидные макро-структуры при уничтожении или старении тела. <br><br><svg name="tip"></svg> Душе всегда требуется **живое** существо. В противном случае душа начинается разрушаться и распадаться на отдельные **амюоны**, слой за слоем, пока полностью не *исчезнет.*',
         },
         {
           id: 'shadowSoulAbsorption',
           tier: 's-tier',
-          name: 'Поглощение души',
           requiredPerks: [
             'shadowAnimaSpawn:10',
             'shadowSoulAnchor:10',
             'shadowEnergyCapacity:10',
             'shadowSoulCapture:10',
           ],
+          name: 'Поглощение души',
           imgs: [{ src: 'assets/soul_absorb_1920_1080.mp4', audio: true }],
           tip: `Часть **Амюонов** могут перейти к защищающемуся Ангелу в случае победы над агрессором, **без необходимости** как либо разогревать душу. Такой выбор, вероятно, связан с миролюбивой природой самих амюонов.`,
           description: `Определяет способность Тени осуществлять принудительный насильственный захват души, с дальнейшим её поглощением и наращиванием массы собственной души. 
