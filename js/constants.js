@@ -85,6 +85,7 @@ export const WINDOW_PRIORITY = [
   'AUDIO',
   'EXTRA',
   'TIP',
+  'MECH',
   'COMBO',
 ];
 

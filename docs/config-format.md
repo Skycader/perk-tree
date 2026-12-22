@@ -48,6 +48,7 @@
 | `snippets[]` | `{title,src,size:'WxH',desc,fullScreen}` — HTML-страница в iframe |
 | `extra` | Markdown-окно «extra» (длинный текст/таблица) |
 | `tip` | Короткое окно-подсказка |
+| `mechanics` | Markdown-окно «Механика» (трюки, примеры и пояснения механик) |
 | `positions` | `{combo:3, extra:1, …}` — колонка (1/2/3) для вида окна |
 | `priority` | Порядок видов окон для этого перка, напр. `['COMBO','IMG']` |
 | `order` | `'from_left'` / `'from_right'` — сторона заполнения |

@@ -73,7 +73,7 @@ JetBrains Mono).
 
 ## Вторичные окна тултипа
 
-Окна: `IMG`, `SNIPPET`, `AUDIO`, `EXTRA`, `TIP`, `COMBO` — создаются
+Окна: `IMG`, `SNIPPET`, `AUDIO`, `EXTRA`, `TIP`, `MECH`, `COMBO` — создаются
 `createWin(type)` (контейнер + заголовок `.tt-header` + контент + SVG-
 коннектор). `WINDOW_PRIORITY` и колонки заполнения (`COL_FILL_ORDER`)
 определяют порядок; на уровне перка можно переопределить: `positions`

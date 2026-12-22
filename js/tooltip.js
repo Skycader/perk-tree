@@ -420,6 +420,14 @@ export function showTooltip(name, lvlDesc, iconEl) {
   _tip.hdr.innerHTML =
     '<span style="opacity:.6;margin-right:5px">💡</span>Подсказка';
 
+  // Mechanics window — reuses .win-tip styling, separate kind/header.
+  const _mech = createWin('tip', 'win-mech');
+  const mechBox = _mech.box;
+  const mechContent = _mech.content;
+  const mechSvg = _mech.svg;
+  _mech.hdr.innerHTML =
+    '<span style="opacity:.6;margin-right:5px">⚙</span>Механика';
+
   const _audio = createWin('audio');
   const audioBox = _audio.box;
   const audioContent = _audio.content;
@@ -575,6 +583,11 @@ export function showTooltip(name, lvlDesc, iconEl) {
 
   const hasExtra = !!perkData?.extra;
   const hasTip = !!perkData?.tip;
+  const mechanicsRaw = perkData?.mechanics;
+  const mechanicsText = Array.isArray(mechanicsRaw)
+    ? mechanicsRaw.filter(Boolean).join('\n\n')
+    : mechanicsRaw;
+  const hasMech = !!mechanicsText;
   // extended lives in skillLevelDescriptions[perkId].extended (like combo)
   const audiosList = Array.isArray(perkData?.audios)
     ? perkData.audios.filter(Boolean)
@@ -735,6 +748,7 @@ export function showTooltip(name, lvlDesc, iconEl) {
     AUDIO: hasAudio,
     EXTRA: hasExtra,
     TIP: hasTip,
+    MECH: hasMech,
     COMBO: hasCombo,
   };
   // perkData.priority: optional local override of window order for this perk only.
@@ -764,7 +778,7 @@ export function showTooltip(name, lvlDesc, iconEl) {
     }
   }
 
-  if (hasExtra || hasImg || hasSnippet || hasCombo) {
+  if (hasExtra || hasImg || hasSnippet || hasCombo || hasMech) {
     const TOP_MARGIN = 8,
       BOTTOM_MARGIN = 8,
       ROW_GAP = 12;
@@ -1221,6 +1235,9 @@ export function showTooltip(name, lvlDesc, iconEl) {
     if (hasTip) {
       tipContent.innerHTML = renderMD(perkData.tip);
     }
+    if (hasMech) {
+      mechContent.innerHTML = renderMD(mechanicsText);
+    }
     if (hasAudio) {
       // parse SRT entry: '00:30 - TEXT' → {sec, text}
       function parseSrt(entries) {
@@ -1594,12 +1611,14 @@ export function showTooltip(name, lvlDesc, iconEl) {
               AUDIO: audioBox,
               EXTRA: extraBox,
               TIP: tipBox,
+              MECH: mechBox,
               COMBO: comboBox,
             };
             const SVG_STATIC = {
               AUDIO: audioArwSvg,
               EXTRA: extraSvg,
               TIP: tipSvg,
+              MECH: mechSvg,
               COMBO: comboSvg,
             };
             const CONTENT_SEL = {
@@ -1610,6 +1629,7 @@ export function showTooltip(name, lvlDesc, iconEl) {
               AUDIO: '.win-audio-content',
               EXTRA: '.win-extra-content',
               TIP: '.win-tip-content',
+              MECH: '.win-tip-content',
               COMBO: null,
             };
 
