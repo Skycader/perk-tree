@@ -58,6 +58,11 @@
   color: #dedad2;
   position: relative;
 }
+.tt-header .perk-tier-icon {
+  display: inline-block;
+  margin-right: 6px;
+  vertical-align: middle;
+}
 #sp-overlay {
   display: none;
   position: fixed;

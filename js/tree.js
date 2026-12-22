@@ -3,7 +3,13 @@ import { ttArrowSvg } from './dom-refs.js';
 import { renderLevelMD, renderMD } from './markdown.js';
 import { showTooltip, isCurrentBtn } from './tooltip.js';
 import { showSpectre, isSpectreOpen } from './spectre.js';
-import { COLOURS, FOCUS_DIM, ICON_HEX, hexToRgb } from './constants.js';
+import {
+  COLOURS,
+  FOCUS_DIM,
+  ICON_HEX,
+  TIER_ICONS,
+  hexToRgb,
+} from './constants.js';
 
 // ── PROCESS CONFIG ──
 const D = CONFIG;
@@ -185,6 +191,9 @@ columns.forEach((chapters, colPos) => {
       // vendored lib) fails to parse and throws on.
       const _hex = ICON_HEX[c] || '#888';
       const _rgb = hexToRgb(_hex);
+      const _tier = String(p.tier || '').toLowerCase();
+      const _tierIconSrc = TIER_ICONS[_tier];
+      pEl.dataset.tier = _tier;
       pEl.style.setProperty('--perk-accent-color', _hex);
       pEl.style.setProperty('--perk-accent-r', _rgb.r);
       pEl.style.setProperty('--perk-accent-g', _rgb.g);
@@ -192,6 +201,7 @@ columns.forEach((chapters, colPos) => {
       pEl.innerHTML = `<div class="perk-icon ic-${c}"></div>
   <div class="perk-body">
     <div class="perk-name-row">
+      ${_tierIconSrc ? `<img class="perk-tier-icon" src="${_tierIconSrc}" data-tier="${_tier}" alt="" width="16" height="16">` : ''}
       <div class="perk-name">${p.name}</div>
     </div>
     <div class="perk-desc">${renderLevelMD(p.description || '')}</div>

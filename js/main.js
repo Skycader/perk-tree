@@ -6,6 +6,7 @@ import { hideSpectre } from './spectre.js';
 import { licenseToolbar, licenseOverlay, showLicense, hideLicense } from './license-modal.js';
 import { searchToolbar, searchOverlay, showSearchModal, hideSearchModal } from './search-modal.js';
 import { hideTooltip, OPEN_TOOLTIP_PARAM } from './tooltip.js';
+import './tier-tip.js';
 import { getParam } from './url-state.js';
 import { focusPerkById } from './perk-focus.js';
 import { IPR_GLOW_BLUR, IPR_GLOW_SPREAD, MIN_LOADER_MS } from './constants.js';

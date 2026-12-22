@@ -38,6 +38,7 @@
 | Поле | Назначение |
 | --- | --- |
 | `id` | Уникальный id (ключ в `skillLevelDescriptions`, `requiredPerks`, `<perk>`) |
+| `tier` | Необязательный тир: `'s-tier'`, `'a-tier'`, `'b-tier'`, `'c-tier'`. Рисует иконку тира перед названием перка в дереве и в шапке тултипа (`assets/tier-icons/tier-*.svg`); при наведении показывает описание тира и число перков |
 | `name`, `description` | Название и краткое описание в дереве (Markdown). Абзацы — через `<br><br>`: `\n\n` здесь **не** даёт разрыва (рендерится инлайн-Markdown) |
 | `requiredPerks` | id перков-зависимостей → иконка-цепочка и коннекторы |
 | `img` / `imgs[]` | Медиа: строка-путь или `{src,title,desc,audio,height,controls}`; `.png/.jpg/.gif/.mp4` |

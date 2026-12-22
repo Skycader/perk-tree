@@ -264,6 +264,12 @@
   padding: 2px;
   overflow: hidden;
 }
+.perk-tier-icon {
+  display: block;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
 .perk-name {
   font-family: 'JetBrains Mono', monospace;
   font-weight: 600;
@@ -403,6 +409,33 @@
   margin-bottom: 6px;
   font-size: 0.625rem;
   letter-spacing: 0.05em;
+}
+/* tier icon hover hint — same visual language as .perk-chain-tip, but
+   pointer-events: none so it never blocks the hovered icon or tree */
+.tier-tip {
+  display: none;
+  position: fixed;
+  z-index: 650;
+  background: #0d0e18;
+  border: 1px solid #2a3050;
+  padding: 8px 12px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.625rem;
+  color: #8090a0;
+  pointer-events: none;
+  max-width: 290px;
+  line-height: 1.6;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+}
+.tier-tip strong {
+  display: block;
+  color: #c0bdb4;
+  margin-bottom: 4px;
+  font-size: 0.625rem;
+  letter-spacing: 0.05em;
+}
+.tier-tip .tier-tip-desc {
+  display: block;
 }
 .perk-chain-dep {
   display: flex;

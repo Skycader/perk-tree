@@ -60,6 +60,41 @@ export const ICON_HEX = {
 };
 export const SPINE = '#2e3448';
 
+// Tier icon paths (16×16 SVG) shown before a perk's name in the tree and
+// in the tooltip header. Config perks opt in via `tier: 's-tier' | 'a-tier' |
+// 'b-tier' | 'c-tier'`; unknown/missing tiers render without an icon.
+export const TIER_ICONS = {
+  's-tier': 'assets/tier-icons/tier-s.svg',
+  'a-tier': 'assets/tier-icons/tier-a.svg',
+  'b-tier': 'assets/tier-icons/tier-b.svg',
+  'c-tier': 'assets/tier-icons/tier-c.svg',
+};
+
+// Hover-tooltip copy for the tier icons. Counts in the heading are computed
+// from CONFIG at runtime in js/tier-tip.js.
+export const TIER_META = {
+  's-tier': {
+    label: 'S',
+    title: 'TOP TIER',
+    desc: 'Способности, которые гнут фундаментальные правила мира, метафизику или работают в планетарном масштабе.',
+  },
+  'a-tier': {
+    label: 'A',
+    title: 'Высшие',
+    desc: 'Способности стратегического уровня. Меняют ход крупных операций или действуют в континентальном и оперативном масштабе, но не изменяют сами законы реальности.',
+  },
+  'b-tier': {
+    label: 'B',
+    title: 'Промежуточные',
+    desc: 'Тактические специализации. Решают локальную задачу или отдельное столкновение, но не дают стратегического преимущества сами по себе.',
+  },
+  'c-tier': {
+    label: 'C',
+    title: 'Базовые',
+    desc: 'Базовые свойства и начальные инструменты. При развитии достигают значительных числовых значений, но сами по себе не меняют общих закономерностей.',
+  },
+};
+
 // '#rrggbb' → {r,g,b} (0-255 each). Used to set --perk-accent-r/g/b
 // alongside --perk-accent-color (tree.js/tooltip.js) — see the comment on
 // those custom properties in base.css/notes.css for why a color needs its

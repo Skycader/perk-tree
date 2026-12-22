@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Тир-иконки</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px;
+    background: #0a0b13;
+    color: #c0bdb4;
+    font-family: 'JetBrains Mono', 'Cascadia Mono', Consolas, monospace;
+    font-size: 12px;
+  }
+  h1 { margin: 0 0 4px; color: #e0ddd6; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+  p.sub { margin: 0 0 18px; color: #585e72; font-size: 10px; letter-spacing: .04em; }
+  .list { width: 420px; border: 1px solid #1e2235; background: #0d0e18; }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-bottom: 1px solid #1e2235;
+  }
+  .row:last-child { border-bottom: 0; }
+  .tier { width: 16px; height: 16px; flex-shrink: 0; }
+  .code { width: 16px; color: #585e72; }
+  .name { letter-spacing: .06em; text-transform: uppercase; }
+  .desc { margin-left: auto; color: #585e72; font-size: 10px; }
+  .sizes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 12px;
+    margin-top: 18px;
+    padding: 10px 12px;
+    width: 420px;
+    border: 1px solid #1e2235;
+    background: #0d0e18;
+  }
+  .sizes span { color: #585e72; font-size: 10px; letter-spacing: .04em; margin-right: 6px; }
+  .sizes img { display: block; }
+  .s16 { width: 16px; height: 16px; }
+  .s20 { width: 20px; height: 20px; }
+  .s24 { width: 24px; height: 24px; }
+  .s32 { width: 32px; height: 32px; }
+  .dark-row { background: #10131d; }
+</style>
+</head>
+<body>
+  <h1>Тир-иконки</h1>
+  <p class="sub">16×16 · line-art · палитра дерева</p>
+  <div class="list">
+    <div class="row dark-row"><img class="tier" src="tier-s.svg" alt="S"><span class="code">S</span><span class="name" style="color:#9868d8">Топ-тир</span><span class="desc">меняет правила мира</span></div>
+    <div class="row"><img class="tier" src="tier-a.svg" alt="A"><span class="code">A</span><span class="name" style="color:#e09040">Высший</span><span class="desc">стратегический потолок</span></div>
+    <div class="row"><img class="tier" src="tier-b.svg" alt="B"><span class="code">B</span><span class="name" style="color:#4a90e0">Промежуточный</span><span class="desc">тактическая специализация</span></div>
+    <div class="row"><img class="tier" src="tier-c.svg" alt="C"><span class="code">C</span><span class="name" style="color:#7e8798">Базовый</span><span class="desc">базовые свойства</span></div>
+  </div>
+  <div class="sizes">
+    <span>16 / 20 / 24 / 32 px</span>
+    <img class="s16" src="tier-c.svg" alt="C"><img class="s20" src="tier-c.svg" alt="C"><img class="s24" src="tier-c.svg" alt="C"><img class="s32" src="tier-c.svg" alt="C">
+    <img class="s16" src="tier-b.svg" alt="B"><img class="s20" src="tier-b.svg" alt="B"><img class="s24" src="tier-b.svg" alt="B"><img class="s32" src="tier-b.svg" alt="B">
+    <img class="s16" src="tier-a.svg" alt="A"><img class="s20" src="tier-a.svg" alt="A"><img class="s24" src="tier-a.svg" alt="A"><img class="s32" src="tier-a.svg" alt="A">
+    <img class="s16" src="tier-s.svg" alt="S"><img class="s20" src="tier-s.svg" alt="S"><img class="s24" src="tier-s.svg" alt="S"><img class="s32" src="tier-s.svg" alt="S">
+  </div>
+</body>
+</html>

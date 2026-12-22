@@ -29,6 +29,7 @@ import {
   MEDIA_LOADING_SVG,
   LEVEL_COLOURS,
   COLOUR_KEYS,
+  TIER_ICONS,
   debugLines,
 } from './constants.js';
 
@@ -167,8 +168,19 @@ export function showTooltip(name, lvlDesc, iconEl) {
     style="animation:dashIn .3s ease forwards"/>`;
     });
   });
+  const _tierIconSrc = TIER_ICONS[_perkEl2?.dataset?.tier];
   ttHeader.innerHTML = '';
   ttHeader.appendChild(_sqSpan);
+  if (_tierIconSrc) {
+    const _tierImg = document.createElement('img');
+    _tierImg.className = 'perk-tier-icon';
+    _tierImg.src = _tierIconSrc;
+    _tierImg.dataset.tier = _perkEl2?.dataset?.tier || '';
+    _tierImg.alt = '';
+    _tierImg.width = 16;
+    _tierImg.height = 16;
+    ttHeader.appendChild(_tierImg);
+  }
   ttHeader.appendChild(document.createTextNode(name));
   // Build rows — supports two key formats:
   //   '5'            → normal level row (number + text)
