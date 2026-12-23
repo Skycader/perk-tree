@@ -115,12 +115,13 @@
 .dep-graph-viewport.panning {
   cursor: grabbing;
 }
+/* No will-change/translate3d here or on .dep-graph-node: a promoted 1x
+   composited layer gets GPU-upscaled by camera zoom and turns blurry. */
 .dep-graph-world {
   position: absolute;
   left: 0;
   top: 0;
   transform-origin: 0 0;
-  will-change: transform;
 }
 .dep-graph-edges {
   position: absolute;
@@ -173,7 +174,6 @@
     border-color 0.15s,
     box-shadow 0.15s,
     background 0.15s;
-  will-change: transform;
 }
 .dep-graph-node:hover {
   border-color: #3a4160;

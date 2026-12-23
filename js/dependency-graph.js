@@ -379,7 +379,8 @@ function edgePath(parent, child) {
 }
 
 function applyNodePos(node) {
-  node.el.style.transform = `translate3d(${node.x}px, ${node.y}px, 0)`;
+  // 2D translate keeps node text crisp under the camera zoom (see applyCamera).
+  node.el.style.transform = `translate(${node.x}px, ${node.y}px)`;
 }
 
 function updateNodeEdges(node) {
@@ -389,7 +390,11 @@ function updateNodeEdges(node) {
 }
 
 function applyCamera() {
-  world.style.transform = `translate3d(${cam.x}px, ${cam.y}px, 0) scale(${cam.scale})`;
+  // Plain 2D transforms only (no translate3d / will-change on the world or
+  // nodes): promoting the graph to a fixed 1x GPU layer makes text and edges
+  // blurry when the camera scale grows above 1. Without it Chromium
+  // re-rasterizes the nodes at the current zoom and keeps them crisp.
+  world.style.transform = `translate(${cam.x}px, ${cam.y}px) scale(${cam.scale})`;
   // Dot grid follows the camera so panning/zooming feels grounded.
   const step = 24 * cam.scale;
   viewport.style.backgroundPosition = `${cam.x}px ${cam.y}px`;
