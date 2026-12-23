@@ -669,7 +669,7 @@ export const CONFIG = {
         },
         {
           id: 'shadowMirrorStorage',
-          tier: 'b-tier',
+          tier: 'a-tier',
           requiredPerks: ['shadowTelekinesis:2', 'shadowEnergyCapacity:2'],
           name: 'Хранение материи',
           description:
@@ -707,7 +707,7 @@ export const CONFIG = {
         },
         {
           id: 'shadowSoulWill',
-          tier: 'a-tier',
+          tier: 's-tier',
           requiredPerks: [
             'shadowMirrorAccess:5',
             'shadowAutonomy:3',
@@ -779,7 +779,7 @@ export const CONFIG = {
       perks: [
         {
           id: 'shadowAwakening',
-          tier: 'a-tier',
+          tier: 's-tier',
           requiredPerks: [
             'shadowSoulCommunion:5',
             'shadowMindRead:3',
@@ -905,7 +905,7 @@ export const CONFIG = {
         },
         {
           id: 'shadowSoulCapture',
-          tier: 'a-tier',
+          tier: 's-tier',
           requiredPerks: [
             'shadowMindRead:5',
             'shadowCognitive:5',
