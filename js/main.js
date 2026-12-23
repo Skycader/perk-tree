@@ -3,7 +3,14 @@ import './zoom.js';
 import './mobile-tabs.js';
 import { drawColumn, drawTopBus } from './connectors.js';
 import { hideSpectre } from './spectre.js';
-import { licenseToolbar, licenseOverlay, showLicense, hideLicense } from './license-modal.js';
+import {
+  licenseToolbar,
+  aboutToolbar,
+  licenseOverlay,
+  showLicense,
+  showAbout,
+  hideLicense,
+} from './license-modal.js';
 import { searchToolbar, searchOverlay, showSearchModal, hideSearchModal } from './search-modal.js';
 import { hideTooltip, OPEN_TOOLTIP_PARAM } from './tooltip.js';
 import './tier-tip.js';
@@ -154,6 +161,7 @@ document.addEventListener('click', (e) => {
 });
 
 licenseToolbar.addEventListener('click', showLicense);
+aboutToolbar.addEventListener('click', showAbout);
 licenseOverlay.addEventListener('click', hideLicense);
 searchToolbar.addEventListener('click', showSearchModal);
 searchOverlay.addEventListener('click', hideSearchModal);

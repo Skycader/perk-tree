@@ -298,4 +298,5 @@ export const MIN_LOADER_MS = 1000;
 export const MODAL = [
   { title: 'Лицензия', src: 'LICENSE' },
   { title: 'Обновления', src: 'CHANGELOG' },
+  { title: 'Возможности', src: 'about.md' },
 ];

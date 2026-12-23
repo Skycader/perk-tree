@@ -31,6 +31,20 @@
 #license-modal.visible {
   display: flex;
 }
+#license-modal.about {
+  width: min(980px, calc(100vw - 32px));
+}
+#license-modal.about #license-panes {
+  overflow: auto;
+}
+#license-modal.about .license-pane td,
+#license-modal.about .license-pane th {
+  vertical-align: top;
+  word-break: break-word;
+}
+#license-modal.about .license-pane td:first-child {
+  white-space: nowrap;
+}
 #license-modal .tt-header {
   flex-shrink: 0;
   display: flex;
